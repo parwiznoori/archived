@@ -102,7 +102,7 @@ if (
         'universities.name as university',
 //        'faculties.name as faculty',
 //        'departments.name as department',
-        'archiveyears.year as archiveyears',
+        \DB::raw('GROUP_CONCAT(DISTINCT archiveyears.year ORDER BY archiveyears.year ASC) as archiveyears'),
         'archives.book_pagenumber',
         'book_description',
         'book_name',
@@ -113,8 +113,10 @@ if (
 //        ->leftJoin('faculties', 'faculties.id', '=', 'archivedatas.faculty_id')
 //        ->leftJoin('departments', 'departments.id', '=', 'archivedatas.department_id')
         ->leftJoin('archivedatastatus', 'archivedatastatus.id', '=', 'archives.status_id')
-        ->leftJoin('archiveyears', 'archiveyears.id', '=', 'archives.archive_year_id')
-        ->leftJoin('archiveqcstatus', 'archiveqcstatus.id', '=', 'archives.qc_status_id');
+        ->leftJoin('archiveqcstatus', 'archiveqcstatus.id', '=', 'archives.qc_status_id')
+        ->leftJoin('archive_archive_year', 'archives.id', '=', 'archive_archive_year.archive_id')
+        ->leftJoin('archiveyears', 'archiveyears.id', '=', 'archive_archive_year.archive_year_id')
+        ->groupBy('archives.id');
 
 }
 
