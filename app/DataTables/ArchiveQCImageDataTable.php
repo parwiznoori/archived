@@ -133,6 +133,8 @@ class ArchiveQCImageDataTable extends DataTable
             ->addAction(['title' => trans('general.action'), 'width' => '100px'])
             ->parameters(array_merge($this->getBuilderParameters(), [
                 'dom'          => 'Brtip',
+                'order'        => [[1, 'asc']],
+                'stateLoadParams' => "function (settings, data) { delete data.order; }",
                 'initComplete' => "function (settings, data) {   
                             emptyValue = '';                                     
                             table = this      
