@@ -140,7 +140,7 @@ class UsersDataTable extends DataTable
     $user = Auth::user();
     $universityIds = $user->universities()->pluck('universities.id');
 
-    $users = User::when(!auth()->user()->allUniversities(), function ($query) use ($universityIds, $user) {
+    $users = User::when(! $user->allUniversities(), function ($query) use ($universityIds, $user) {
             return $query->whereHas('universities', function ($q) use ($universityIds) {
                     $q->whereIn('universities.id', $universityIds);
                 })

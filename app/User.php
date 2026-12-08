@@ -82,7 +82,8 @@ class User extends Authenticatable implements OAuthenticatable
 
     public function allUniversities()
     {
-        return $this->university_id == -1;
+        return $this->university_id == -1
+            || $this->hasAnyRole(['super-admin', 'system-developer']);
     }
 
     public function rolesNames()
