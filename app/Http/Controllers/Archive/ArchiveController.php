@@ -441,18 +441,39 @@ class ArchiveController extends Controller
     public function resetQcUser(Archive $archive)
     {
         // Authorization check
-        if (auth()->user()->can('reset-qc-user')) {
-          
-
-             $archive->update([
-                'qc_user_id' => null,
-                'qc_status_id' => 1 // Set to a valid status ID instead of null
-            ]);
-          
-            return redirect()->back()->with('success', 'QC User reset successfully.');
+        if (!auth()->user()->can('reset-qc-user')) {
+            return redirect()->back()->with('error', 'Unauthorized action.');
         }
 
-        return redirect()->back()->with('error', 'Unauthorized action.');
+        \DB::transaction(function () use ($archive) {
+            // رفع مسولیت کنترول کیفیت از کتاب
+            $archive->update([
+                'qc_user_id' => null,
+                'qc_status_id' => 1,
+            ]);
+
+            // برگرداندن صفحات کتاب به حالت عادی
+            $archive->images()->update(['qc_status_id' => 1]);
+
+            // برگرداندن محصلین کتاب به حالت عادی تا دوباره قابل ویرایش/کنترول باشند
+            \DB::table('archivedatas')
+                ->where('archive_id', $archive->id)
+                ->update([
+                    'qc_status_id' => 1,
+                    'reject_comments' => null,
+                    're_updated' => 0,
+                    'updated_at' => now(),
+                ]);
+
+            // ریست وضعیت کنترول کیفیت در تخصیص نقش‌ها
+            ArchiveRole::where('archive_id', $archive->id)
+                ->whereHas('role', function ($query) {
+                    $query->where('name', 'quality_Control');
+                })
+                ->update(['qc_status_id' => 1]);
+        });
+
+        return redirect()->back()->with('success', 'QC User reset successfully.');
     }
 
 
