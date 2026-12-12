@@ -763,10 +763,27 @@ public function undoBookUpload($archiveId)
         $this->authorizeCsvArchive($archive);
 
         // بررسی وضعیت QC
-        if (in_array((int) $archive->qc_status_id, [2, 3, 4], true)
-            || $archive->images()->whereIn('qc_status_id', [2, 3, 4])->exists()) {
+        $hasQcState = in_array((int) $archive->qc_status_id, [2, 3, 4], true)
+            || $archive->images()->whereIn('qc_status_id', [2, 3, 4])->exists();
+
+        if ($hasQcState && !is_null($archive->qc_user_id)) {
             DB::rollBack();
             return redirect()->back()->with('error', 'این کتاب قابل لغو نیست زیرا قبلاً به کنترل کیفیت معرفی شده است.');
+        }
+
+        // اگر مسولیت کنترول کیفیت از کتاب رفع شده باشد، وضعیت‌های قبلی صفحات
+        // نباید مانع حذف شوند؛ آن‌ها را به حالت عادی برمی‌گردانیم.
+        if ($hasQcState) {
+            $archive->update(['qc_status_id' => 1]);
+            $archive->images()->update(['qc_status_id' => 1]);
+            \DB::table('archivedatas')
+                ->where('archive_id', $archive->id)
+                ->update([
+                    'qc_status_id' => 1,
+                    'reject_comments' => null,
+                    're_updated' => 0,
+                    'updated_at' => now(),
+                ]);
         }
 
         // 1. شمارش محصلین قبل از حذف

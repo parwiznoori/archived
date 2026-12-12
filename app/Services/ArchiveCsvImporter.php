@@ -29,7 +29,15 @@ class ArchiveCsvImporter
                     if (!$image) {
                         throw new \DomainException('ستون archiveimage_id: این شماره صفحه در کتاب موجود نیست.');
                     }
-                    if (in_array((int) $archive->qc_status_id, [2, 3, 4], true) || in_array((int) $image->qc_status_id, [2, 3, 4], true)) {
+                    if (is_null($archive->qc_user_id)) {
+                        // مسولیت کنترول کیفیت رفع شده است؛ وضعیت‌های باقی‌مانده مانع درج نشوند
+                        if ((int) $archive->qc_status_id !== 1) {
+                            $archive->update(['qc_status_id' => 1]);
+                        }
+                        if ((int) $image->qc_status_id !== 1) {
+                            $image->update(['qc_status_id' => 1]);
+                        }
+                    } elseif (in_array((int) $archive->qc_status_id, [2, 3, 4], true) || in_array((int) $image->qc_status_id, [2, 3, 4], true)) {
                         throw new \DomainException('صفحه یا کتاب به کنترل کیفیت معرفی شده و قابل تغییر نیست.');
                     }
                     $records = $image->archivedatas()->where('archive_id', $archiveId);
