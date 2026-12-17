@@ -3,28 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\Security\LoginSecurityService;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
-use Illuminate\Foundation\Auth\ThrottlesLogins;
-
-// include the trait
+use Illuminate\Http\Request;
 
 class LoginController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Login Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles authenticating users for the application and
-    | redirecting them to your home screen. The controller uses a trait
-    | to conveniently provide its functionality to your applications.
-    |
-    */
-
     use AuthenticatesUsers;
-
-    protected $maxAttempts = 5; // Default is 5
-    protected $decayMinutes = 2; // Default is 1
 
     protected $guard = 'user';
 
@@ -35,25 +20,39 @@ class LoginController extends Controller
      */
     protected $redirectTo = '/noticeboard';
 
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
+    public function __construct(
+        private readonly LoginSecurityService $loginSecurity
+    ) {
         $this->middleware('guest')->except('logout');
+        $this->middleware('security.login.rate')->only('login');
     }
 
     public function showLoginForm()
     {
-       
         return view('auth.login', ['guard' => $this->guard]);
     }
 
-    protected function credentials($request)
+    public function login(Request $request)
     {
-        return array_merge($request->only($this->username(), 'password'), ['active' => 1]);
+        $validated = $request->validate([
+            'email' => 'required|string|email|max:255',
+            'password' => 'required|string|max:1024',
+        ]);
+
+        $result = $this->loginSecurity->attempt(
+            $request,
+            $validated['email'],
+            $validated['password'],
+            $request->boolean('remember')
+        );
+
+        if (! $result['success']) {
+            return back()
+                ->withInput($request->only('email', 'remember'))
+                ->withErrors(['email' => $result['message'] ?? __('auth.failed')]);
+        }
+
+        return redirect()->intended($this->redirectTo);
     }
 
     protected function guard()

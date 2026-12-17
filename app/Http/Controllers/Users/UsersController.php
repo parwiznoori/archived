@@ -31,9 +31,17 @@ class UsersController extends Controller
      */
     public function index(UsersDataTable $dataTable)
     {         
+        $securityDisabledUsers = User::query()
+            ->where('type', 1)
+            ->where('security_disabled', true)
+            ->orderByDesc('security_disabled_at')
+            ->paginate(10, ['*'], 'security_page');
+
         return $dataTable->render('users.index', [
             'title' => trans('general.users'),
-            'description' => trans('general.users_list') 
+            'description' => trans('general.users_list'),
+            'securityDisabledUsers' => $securityDisabledUsers,
+            'securityUserType' => 'system',
         ]);
     }
 

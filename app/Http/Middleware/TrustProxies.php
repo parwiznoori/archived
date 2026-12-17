@@ -8,19 +8,26 @@ use Illuminate\Http\Request;
 class TrustProxies extends Middleware
 {
     /**
-     * The trusted proxies for this application.
+     * Trusted proxies are opt-in via TRUSTED_PROXIES to prevent spoofed
+     * X-Forwarded-For headers from bypassing geographic restrictions.
      *
-     * @var array
+     * @var array<int, string>|string|null
      */
-    protected $proxies;
+    protected $proxies = [];
 
-    /**
-     * The current proxy header mappings.
-     *
-     * @var array
-     */
     protected $headers = Request::HEADER_X_FORWARDED_FOR
         | Request::HEADER_X_FORWARDED_HOST
         | Request::HEADER_X_FORWARDED_PORT
         | Request::HEADER_X_FORWARDED_PROTO;
+
+    public function __construct()
+    {
+        $trusted = trim((string) config('security.trusted_proxies', env('TRUSTED_PROXIES', '')));
+
+        if ($trusted !== '') {
+            $this->proxies = $trusted === '*'
+                ? '*'
+                : array_values(array_filter(array_map('trim', explode(',', $trusted))));
+        }
+    }
 }

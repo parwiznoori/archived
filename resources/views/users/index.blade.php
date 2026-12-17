@@ -12,6 +12,8 @@
             {!! $dataTable->table([], true) !!}
         </div>
     </div>
+
+    @include('security.partials.disabled-accounts')
 @endsection
 
 @push('styles')

@@ -24,7 +24,24 @@ class User extends Authenticatable implements OAuthenticatable
      *
      * @var array
      */
-    protected $guarded = [];
+    protected $fillable = [
+        'name',
+        'position',
+        'phone',
+        'email',
+        'password',
+        'university_id',
+        'active',
+        'type',
+        'user_type',
+        'remember_token',
+        'security_attempt_count',
+        'lockout_level',
+        'locked_until',
+        'security_disabled',
+        'security_disabled_reason',
+        'security_disabled_at',
+    ];
     protected $guard_name = 'user';
     protected static $logUnguarded = true;
     protected static $logName = 'users';
@@ -46,7 +63,16 @@ class User extends Authenticatable implements OAuthenticatable
         'password', 'remember_token',
     ];
 
-    protected $casts = ['deleted_at' => 'datetime'];
+    protected $casts = [
+        'deleted_at' => 'datetime',
+        'locked_until' => 'datetime',
+        'security_disabled_at' => 'datetime',
+        'security_disabled' => 'boolean',
+        'security_attempt_count' => 'integer',
+        'lockout_level' => 'integer',
+        'active' => 'integer',
+        'type' => 'integer',
+    ];
 
     protected static function boot()
     {

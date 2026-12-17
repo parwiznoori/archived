@@ -242,6 +242,15 @@
             </li>
         @endif
 
+        @if (auth()->user()->hasAnyRole(['super-admin', 'system-developer']) && auth()->user()->can('view-security'))
+            <li class="nav-item {{ request()->is('security*') ? 'active' : '' }}">
+                <a href="{{ route('security.index') }}" class="nav-link">
+                    <i class="nav-icon icon-shield" aria-hidden="true"></i>
+                    <p>{{ trans('general.security_management') }}</p>
+                </a>
+            </li>
+        @endif
+
 
     <!-- Users, Roles, and Permissions -->
         @if (auth()->user()->hasAnyPermission(['view-user', 'view-role']))

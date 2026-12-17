@@ -11,7 +11,7 @@ Route::get('/', function () {
 
 
 
-Route::group(['middleware' => 'auth'], function() {
+Route::group(['middleware' => ['auth', \App\Http\Middleware\EnsureActiveAccount::class]], function() {
     Route::middleware('can:viewLaravelBackupPanel')->group(function () {
         Route::get('backup', 'BackupController@index')->name('laravel_backup_panel.index');
         Route::post('backup', 'BackupController@store')->name('archive-backup.store');
@@ -36,12 +36,14 @@ Route::group(['middleware' => 'auth'], function() {
 
 //     Route::impersonate();
     Route::group(['namespace' => 'Api'], function() {
-        Route::get('api/provinces', "ProvinceController")->name('api.provinces');
-        Route::get('api/departments/{faculties?}', "DepartmentsController")->name('api.departments');
-        Route::get('api/departmentArchive/{university?}', "DepartmentArchiveController")->name('api.departmentArchive');
-        Route::get('api/grades', "GradesController")->name('api.grades');
-        Route::get('api/faculties/{univetsity?}', "FacultiesController")->name('api.faculties');
-        Route::get('api/departmentByFacultyArchive/{faculties?}', "DepartmentByFacultyArchiveController")->name('api.departmentByFacultyArchive');
+        Route::middleware('throttle:security-api')->group(function () {
+            Route::get('api/provinces', "ProvinceController")->name('api.provinces');
+            Route::get('api/departments/{faculties?}', "DepartmentsController")->name('api.departments');
+            Route::get('api/departmentArchive/{university?}', "DepartmentArchiveController")->name('api.departmentArchive');
+            Route::get('api/grades', "GradesController")->name('api.grades');
+            Route::get('api/faculties/{univetsity?}', "FacultiesController")->name('api.faculties');
+            Route::get('api/departmentByFacultyArchive/{faculties?}', "DepartmentByFacultyArchiveController")->name('api.departmentByFacultyArchive');
+        });
     });
 
     Route::get('home/{kankor_year?}', 'HomeController@index')->name('home');
@@ -269,6 +271,40 @@ Route::group(['middleware' => 'auth'], function() {
         Route::get('migration', 'MigrationController@index');
         Route::post('migration/process', 'MigrationController@process')->name('migration.process');
     });
+
+    // Security Management (Super Admin & System Developer only)
+    Route::middleware(['role:super-admin|system-developer', 'permission:view-security'])->group(function () {
+        Route::get('security', 'Security\SecurityManagementController@index')->name('security.index');
+    });
+
+    Route::prefix('api/private/security')
+        ->middleware(['throttle:security-api', 'role:super-admin|system-developer', 'permission:view-security'])
+        ->group(function () {
+            Route::get('failed-login-attempts', 'Security\SecurityManagementController@failedLoginAttempts')->name('api.security.failed-login-attempts');
+            Route::get('blocked-accesses', 'Security\SecurityManagementController@blockedAccesses')->name('api.security.blocked-accesses');
+            Route::get('successful-logins', 'Security\SecurityManagementController@successfulLogins')->name('api.security.successful-logins');
+            Route::get('statistics', 'Security\SecurityManagementController@statistics')->name('api.security.statistics');
+            Route::post('accounts/{user}/enable', 'Security\SecurityAccountController@enable')->name('api.security.accounts.enable');
+            Route::post('accounts/enable-bulk', 'Security\SecurityAccountController@enableBulk')->name('api.security.accounts.enable-bulk');
+        });
+
+    Route::prefix('security/accounts')
+        ->middleware(['role:super-admin|system-developer'])
+        ->group(function () {
+            Route::post('enable-bulk', 'Security\SecurityAccountController@enableBulk')->name('security.accounts.enable-bulk');
+            Route::post('{user}/enable', 'Security\SecurityAccountController@enable')->name('security.accounts.enable');
+        });
+
+    Route::prefix('api/private/users')
+        ->middleware(['throttle:security-api', 'role:super-admin|system-developer'])
+        ->group(function () {
+            Route::get('archive', 'Security\UserSearchController@archive')
+                ->middleware(['permission:view-archiveuser', 'throttle:user-search-archive'])
+                ->name('api.users.archive');
+            Route::get('system', 'Security\UserSearchController@system')
+                ->middleware(['permission:view-user', 'throttle:user-search-system'])
+                ->name('api.users.system');
+        });
 
     Route::get('/locale/{locale}', function ($locale) {
 

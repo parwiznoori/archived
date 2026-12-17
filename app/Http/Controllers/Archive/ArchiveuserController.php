@@ -32,10 +32,17 @@ class ArchiveuserController extends Controller
 
     public function index(ArchiveuserDataTable $dataTable)
     {
+        $securityDisabledUsers = User::query()
+            ->where('type', 2)
+            ->where('security_disabled', true)
+            ->orderByDesc('security_disabled_at')
+            ->paginate(10, ['*'], 'security_page');
+
         return $dataTable->render('archiveuser.index', [
             'title' => trans('general.users'),
             'description' => trans('general.users_list'),
-
+            'securityDisabledUsers' => $securityDisabledUsers,
+            'securityUserType' => 'archive',
         ]);
     }
 
