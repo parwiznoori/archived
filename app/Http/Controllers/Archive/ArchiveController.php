@@ -285,12 +285,13 @@ class ArchiveController extends Controller
         $archive = Archive::findOrFail($archive_id);
 
 // Retrieve departments related to the given archive_id
-        $departments = ArchiveDepartment::where('archive_id', $archive_id)
-            ->pluck('department_id');  // Using pluck to get only the department_id values
+        $archiveDepartments = ArchiveDepartment::where('archive_id', $archive_id)->get();
+        $departments = $archiveDepartments->pluck('department_id')->unique()->values();
+        $faculties = $archiveDepartments->pluck('faculty_id')->filter()->unique()->values();
 
-
-// Assign the retrieved departments to the archive object
+// Assign the retrieved departments and faculties to the archive object
         $archive->departments = $departments;
+        $archive->faculties = $faculties;
 
         $university_id = auth()->user()->university_id;
 
@@ -314,8 +315,7 @@ class ArchiveController extends Controller
             'description' => trans('general.edit_archive'),
             'archive' => $archive,
             'universities' => $universities,
-//            'faculties' => Faculty::pluck('name', 'id'),
-//            'faculty' => old('faculty') != '' ? Faculty::where('id', old('faculty'))->pluck('name', 'id') : [],
+            'faculties' => Faculty::pluck('name', 'id'),
             'departments' => Department::pluck('name', 'id'),
             'department' => old('department') != '' ? Department::where('id', old('department'))->pluck('name', 'id') : [],
             'archiveImages' => $archiveImages,
@@ -336,8 +336,10 @@ class ArchiveController extends Controller
     {
         $request->validate([
             'university_id' => 'required',
-//            'faculty_id' => 'required',
-//            'department_id' => 'required',
+            'faculty_id' => 'nullable|array',
+            'faculty_id.*' => 'exists:faculties,id',
+            'department_id' => 'nullable|array',
+            'department_id.*' => 'exists:departments,id',
             'archive_year_id'  => 'required|array',
 //            'book_pagenumber' => 'required',
             'book_description' => 'required',
@@ -389,10 +391,16 @@ class ArchiveController extends Controller
               if ($request->has('department_id')) {
 
                 $departmentIds = (array) $request->department_id;  // تبدیل به آرایه
+                $facultyIds = array_filter((array) $request->input('faculty_id', []));
 
                 foreach ($departmentIds as $dpt) {
 
                     $department = Department::findOrFail($dpt);
+
+                    if (!empty($facultyIds)
+                        && !in_array((string) $department->faculty_id, array_map('strval', $facultyIds), true)) {
+                        continue;
+                    }
 
                     ArchiveDepartment::create([
                         'university_id' => $request->university_id,
