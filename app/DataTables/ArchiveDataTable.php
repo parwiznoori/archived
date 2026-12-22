@@ -65,6 +65,10 @@ class ArchiveDataTable extends DataTable
             ->editColumn('images_count', function ($archive) {
                     return $archive->images_count;
                 })
+
+            ->editColumn('students_count', function ($archive) {
+                    return $archive->students_count;
+                })
                         
 
 
@@ -153,6 +157,7 @@ class ArchiveDataTable extends DataTable
         $query = $archive->allUniversities()->select(
             'archives.id',
             \DB::raw('(SELECT COUNT(*) FROM archiveimages WHERE archiveimages.archive_id = archives.id) as images_count'),
+            \DB::raw('(SELECT COUNT(*) FROM archivedatas WHERE archivedatas.archive_id = archives.id AND archivedatas.deleted_at IS NULL) as students_count'),
 
             'archives.qc_user_id',
             'archives.de_user_id',
@@ -282,8 +287,8 @@ class ArchiveDataTable extends DataTable
                                 var column = this;
                                 var onEvent = 'change';
                                                                                                                     
-                                if(this.index() >= 0 && this.index() <= 12) { 
-                                    if (this.index() == 0 || this.index() == 11 ) {
+                                if(this.index() >= 0 && this.index() <= 13) { 
+                                    if (this.index() == 0 || this.index() == 11 || this.index() == 12 ) {
                                         $('<input class=\"datatable-footer-input ltr \" placeholder=\"'+$(column.header()).text()+'\" name=\"'+ column.index() + '\" value=\"'+ (state ? state.columns[this.index()].search.search : emptyValue) +'\" />').attr('size',10).appendTo($(column.footer()).empty())                                        
                                         .on(onEvent, function () {
                                             column.search($(this).val(), false, false, true).draw();
@@ -329,6 +334,8 @@ class ArchiveDataTable extends DataTable
         'current_qc_user' => ['name' => 'cur_qc_user.name', 'title' => 'کنترول‌کننده'],
 
         'images_count' => ['name' => 'images_count', 'title' => trans('general.book_pagenumber'), 'searchable' => false, 'orderable' => false],
+
+        'students_count' => ['name' => 'students_count', 'title' => trans('general.book_students_count'), 'searchable' => false, 'orderable' => false],
 
         'book_description' => ['name' => 'book_description', 'title' => trans('general.book_description')],
     ];

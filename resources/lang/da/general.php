@@ -299,6 +299,7 @@ return [
     'book_description' => 'تشریحات',
     'book_name' => 'نام کتاب',
     'total_students' => 'تعداد محصل در صفحه ',
+    'book_students_count' => 'تعداد محصل کتاب',
     'archiveqc' => '  کنترول معلومات  ',
     'reject' => '  رد   ',
     'archiveuser' => '  یوزر های آرشیف   ',
