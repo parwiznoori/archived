@@ -84,6 +84,8 @@ class ArchiveController extends Controller
             $universities = University::pluck('name', 'id');
         }
         $archiveyears = ArchiveYear::pluck('year', 'id');
+        $selectedFacultyIds = array_filter((array) old('faculty_id', []));
+        $selectedDepartmentIds = array_filter((array) old('department_id', []));
 
         return view('archive.create', [
 
@@ -91,10 +93,14 @@ class ArchiveController extends Controller
             'description' => trans('general.create_archive'),
             'submissionToken' => $submissionToken,
             'universities' => $universities,
-//            'faculties' => Faculty::pluck('name', 'id'),
-//            'faculty' => old('faculty') != '' ? Faculty::where('id', old('faculty'))->pluck('name', 'id') : [],
+            'faculties' => Faculty::pluck('name', 'id'),
+            'faculty' => !empty($selectedFacultyIds)
+                ? Faculty::whereIn('id', $selectedFacultyIds)->pluck('name', 'id')
+                : [],
             'departments' => Department::pluck('name', 'id'),
-            'department' => old('department') != '' ? Department::where('id', old('department'))->pluck('name', 'id') : [],
+            'department' => !empty($selectedDepartmentIds)
+                ? Department::whereIn('id', $selectedDepartmentIds)->pluck('name', 'id')
+                : [],
             'archiveyears' => $archiveyears,
 //            'grade' => old('grade') != '' ? Grade::where('id', old('grade'))->pluck('name', 'id') : [],
         ]);
@@ -122,6 +128,10 @@ class ArchiveController extends Controller
         // Validate the input
         $request->validate([
             'university_id' => 'required',
+            'faculty_id' => 'nullable|array',
+            'faculty_id.*' => 'exists:faculties,id',
+            'department_id' => 'nullable|array',
+            'department_id.*' => 'exists:departments,id',
             'book_description' => 'required',
             'archive_year_id'  => 'required|array',
             'book_name' => 'required',
@@ -155,9 +165,11 @@ class ArchiveController extends Controller
                 // Attach departments to the archive (many-to-many relationship)
                 if ($request->has('department_id')) {
                     $archiveId = $archive->id;
-                    foreach ($request->department_id as $dpt) {
+                    $facultyIds = array_filter((array) $request->input('faculty_id', []));
+                    foreach ((array) $request->department_id as $dpt) {
                         $department = Department::where('id', $dpt)->first();
-                        if ($department) {
+                        if ($department
+                            && (empty($facultyIds) || in_array((string) $department->faculty_id, array_map('strval', $facultyIds), true))) {
                             ArchiveDepartment::create([
                                 'university_id' => $request->university_id,
                                 'faculty_id' => $department->faculty_id,

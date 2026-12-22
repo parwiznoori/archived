@@ -107,12 +107,41 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('uploadForm'), input = document.getElementById('csv_file'), area = document.getElementById('dropArea'), label = document.getElementById('fileLabel'), error = document.getElementById('fileError'), button = document.getElementById('submitBtn');
-    document.querySelectorAll('.csv-copy').forEach(button => button.addEventListener('click', async () => {
+
+    async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (_) {
+                // ادامه با روش جایگزین برای مرورگرهایی که اجازه نمی‌دهند
+            }
+        }
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        let copied = false;
         try {
-            await navigator.clipboard.writeText(button.dataset.copy);
-            button.textContent = 'کپی شد';
-            setTimeout(() => { button.textContent = 'کپی'; }, 1800);
-        } catch (_) { button.textContent = 'کپی نشد'; }
+            copied = document.execCommand('copy');
+        } catch (_) {
+            copied = false;
+        }
+        document.body.removeChild(textarea);
+        return copied;
+    }
+
+    document.querySelectorAll('.csv-copy').forEach(button => button.addEventListener('click', async () => {
+        const copied = await copyText(button.dataset.copy || '');
+        button.textContent = copied ? 'کپی شد' : 'کپی نشد';
+        setTimeout(() => { button.textContent = 'کپی'; }, 1800);
     }));
     function validate() {
         const file = input.files[0];

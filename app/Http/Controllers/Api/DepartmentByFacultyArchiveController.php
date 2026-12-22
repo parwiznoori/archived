@@ -8,10 +8,8 @@ use Illuminate\Http\Request;
 
 class DepartmentByFacultyArchiveController extends Controller
 {
-    public function __invoke(Request $request)
+    public function __invoke(Request $request, $faculties = null)
     {
-        \Log::info('Request Data:', $request->all());
-
         $query = Department::leftJoin('department_types', 'department_types.id', '=', 'departments.department_type_id')
             ->leftJoin('faculties', 'faculties.id', '=', 'departments.faculty_id')
             ->select(
@@ -24,8 +22,16 @@ class DepartmentByFacultyArchiveController extends Controller
             $query->where('departments.university_id', $request->university_id);
         }
 
-        if ($request->faculty_id) {
-            $query->where('departments.faculty_id', $request->faculty_id);
+        $facultyIds = $request->input('faculty_id', $faculties);
+        if (!is_array($facultyIds)) {
+            $facultyIds = $facultyIds ? explode(',', $facultyIds) : [];
+        }
+        $facultyIds = array_values(array_filter((array) $facultyIds, function ($id) {
+            return $id !== null && $id !== '';
+        }));
+
+        if (!empty($facultyIds)) {
+            $query->whereIn('departments.faculty_id', $facultyIds);
         }
 
         if ($request->q) {
@@ -34,5 +40,4 @@ class DepartmentByFacultyArchiveController extends Controller
 
         return $query->get();
     }
-
 }

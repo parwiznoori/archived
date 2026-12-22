@@ -34,17 +34,40 @@
                     </div>
                 </div>
 
+                <!-- Faculty Selection -->
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group {{ $errors->has('faculty_id') ? ' has-error' : '' }}">
+                            {!! Form::label('faculty_id', trans('general.faculty'), ['class' => 'control-label col-sm-3']) !!}
+                            <div class="col-sm-8">
+                                {!! Form::select('faculty_id[]', $faculty ?? [], (array) old('faculty_id', []), [
+                                    'class' => 'form-control select2-faculty-archive',
+                                    'multiple' => 'multiple',
+                                    'data-remote-url' => route('api.faculties'),
+                                    'data-university-id' => '[name="university_id"]',
+                                ]) !!}
+                                @if ($errors->has('faculty_id'))
+                                    <span class="help-block">
+                                        <strong>{{ $errors->first('faculty_id') }}</strong>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Department Selection -->
                 <div class="row">
                     <div class="col-md-8">
                         <div class="form-group {{ $errors->has('department_id') ? ' has-error' : '' }}">
                             {!! Form::label('department_id', trans('general.department'), ['class' => 'control-label col-sm-3']) !!}
                             <div class="col-sm-8">
-                                {!! Form::select('department_id[]', $department, null, [
-                                    'class' => 'form-control select2-ajax',
+                                {!! Form::select('department_id[]', $department, (array) old('department_id', []), [
+                                    'class' => 'form-control select2-department-archive',
                                     'multiple'=>'multiple',
-                                    'remote-url' => route('api.departmentArchive'),
-                                    'remote-param' => '[name="university_id"]'
+                                    'data-remote-url' => route('api.departmentByFacultyArchive'),
+                                    'data-university-id' => '[name="university_id"]',
+                                    'data-faculty-id' => '[name="faculty_id[]"]',
                                 ]) !!}
                                 @if ($errors->has('department_id'))
                                     <span class="help-block">
@@ -204,5 +227,80 @@
                 progress.hidden = true;
             });
         }());
+
+        $(function () {
+            var $university = $('select[name="university_id"]');
+            var $faculty = $('select[name="faculty_id[]"]');
+            var $department = $('select[name="department_id[]"]');
+
+            function selectedValues($select) {
+                return $select.val() || [];
+            }
+
+            function withoutSelectedResults(data, $select) {
+                var selected = selectedValues($select).map(String);
+                return (data || []).filter(function (item) {
+                    return selected.indexOf(String(item.id)) === -1;
+                });
+            }
+
+            $faculty.select2({
+                language: 'fa',
+                multiple: true,
+                allowClear: true,
+                width: '100%',
+                placeholder: $faculty.attr('placeholder') || 'انتخاب',
+                ajax: {
+                    url: function () {
+                        var base = $faculty.attr('data-remote-url');
+                        var universityId = $university.val();
+                        return base + (universityId ? '/' + universityId : '');
+                    },
+                    dataType: 'json',
+                    delay: 250,
+                    cache: false,
+                    data: function (params) {
+                        return { q: params.term || '' };
+                    },
+                    processResults: function (data) {
+                        return { results: withoutSelectedResults(data, $faculty) };
+                    }
+                }
+            });
+
+            $department.select2({
+                language: 'fa',
+                multiple: true,
+                allowClear: true,
+                width: '100%',
+                placeholder: $department.attr('placeholder') || 'انتخاب',
+                ajax: {
+                    url: function () {
+                        return $department.attr('data-remote-url');
+                    },
+                    dataType: 'json',
+                    delay: 250,
+                    cache: false,
+                    data: function (params) {
+                        return {
+                            q: params.term || '',
+                            university_id: $university.val() || '',
+                            faculty_id: selectedValues($faculty)
+                        };
+                    },
+                    processResults: function (data) {
+                        return { results: withoutSelectedResults(data, $department) };
+                    }
+                }
+            });
+
+            $university.on('change', function () {
+                $faculty.val(null).trigger('change');
+            });
+
+            $faculty.on('change', function () {
+                $department.val(null).trigger('change');
+            });
+        });
     </script>
 @endpush
