@@ -108,6 +108,7 @@ if (
         'book_name',
         'archivedatastatus.status as archivedatastatus',
         'archiveqcstatus.qc_status as archiveqcstatus',
+        'users.name as de_user_name',
     )
         ->leftJoin('universities', 'universities.id', '=', 'archives.university_id')
 //        ->leftJoin('faculties', 'faculties.id', '=', 'archivedatas.faculty_id')
@@ -116,6 +117,7 @@ if (
         ->leftJoin('archiveqcstatus', 'archiveqcstatus.id', '=', 'archives.qc_status_id')
         ->leftJoin('archive_archive_year', 'archives.id', '=', 'archive_archive_year.archive_id')
         ->leftJoin('archiveyears', 'archiveyears.id', '=', 'archive_archive_year.archive_year_id')
+        ->leftJoin('users', 'users.id', '=', 'archives.de_user_id')
         ->groupBy('archives.id');
 
 }
@@ -153,8 +155,8 @@ if (
                                 var column = this;
                                 var onEvent = 'change';
                                                                                                                     
-                                if(this.index() >= 0 && this.index() <= 7) { 
-                                    if (this.index() == 0 || this.index() == 7) {
+                                if(this.index() >= 0 && this.index() <= 8) { 
+                                    if (this.index() == 0 || this.index() == 8) {
                                         $('<input class=\"datatable-footer-input ltr \" placeholder=\"'+$(column.header()).text()+'\" name=\"'+ column.index() + '\" value=\"'+ (state ? state.columns[this.index()].search.search : emptyValue) +'\" />').attr('size',10).appendTo($(column.footer()).empty())                                        
                                         .on(onEvent, function () {
                                             column.search($(this).val(), false, false, true).draw();
@@ -192,6 +194,7 @@ if (
             'archivedatastatus'    => ['name' => 'archivedatastatus.status', 'title' => trans('general.status')],
             'archiveqcstatus'    => ['name' => 'archiveqcstatus.qc_status', 'title' => trans('general.accept_or_refuse')],
             'book_description'    => ['name' => 'book_description', 'title' => trans('general.book_description')],
+            'de_user_name'    => ['name' => 'users.name', 'title' => trans('general.archiveuser')],
 
 
         ];

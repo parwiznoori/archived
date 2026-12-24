@@ -154,8 +154,8 @@ class ArchiveQCImageDataTable extends DataTable
                                 var column = this;
                                 var onEvent = 'change';
                                                                                                                     
-                                if(this.index() >= 0 && this.index() <= 8) { 
-                                    if (this.index() == 0 || this.index() == 8) {
+                                if(this.index() >= 0 && this.index() <= 7) { 
+                                    if (this.index() == 0 || this.index() == 7) {
                                         $('<input class=\"datatable-footer-input ltr \" placeholder=\"'+$(column.header()).text()+'\" name=\"'+ column.index() + '\" value=\"'+ (state ? state.columns[this.index()].search.search : emptyValue) +'\" />').attr('size',10).appendTo($(column.footer()).empty())                                        
                                         .on(onEvent, function () {
                                             column.search($(this).val(), false, false, true).draw();
@@ -189,7 +189,6 @@ class ArchiveQCImageDataTable extends DataTable
             'archivedatastatus'    => ['name' => 'archivedatastatus.status', 'title' => trans('general.status')],
             'archiveqcstatus'    => ['name' => 'archiveqcstatus.qc_status', 'title' => trans('general.accept_or_refuse')],
              'updated_days_diff'  => [ 'name' => 'updated_days_diff' ,'title' => trans('general.update_date')],
-            'de_user_name' =>        ['name' => 'de_user_name', 'title' => trans('general.archiveuser')],
 
         ];
 
