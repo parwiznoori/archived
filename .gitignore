@@ -40,3 +40,6 @@ composer.lock
 !/config/app.php
 !/config/backup.php
 /storage/framework/composer-cache/
+
+# Local government archive source graph
+/graphify-out/

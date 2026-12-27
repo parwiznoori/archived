@@ -19,7 +19,7 @@ class ArchiveUserActivityReportController extends Controller
                 abort(403);
             }
             // کاربران عادی (درج‌کننده/کنترول‌کننده) می‌توانند فقط گزارش خودشان را ببینند
-            if (auth()->user()->type == 2 || auth()->user()->can('archiveuser_activity_report') || auth()->user()->can('view-archive')) {
+            if (auth()->user()->canViewArchiveUserActivityReport()) {
                 return $next($request);
             }
             abort(403);

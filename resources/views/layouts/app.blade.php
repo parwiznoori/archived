@@ -2,7 +2,7 @@
 <!--[if IE 8]> <html lang="en" class="ie8 no-js"> <![endif]-->
 <!--[if IE 9]> <html lang="en" class="ie9 no-js"> <![endif]-->
 <!--[if !IE]><!-->
-<html dir="rtl">
+<html lang="{{ app()->getLocale() === 'pa' ? 'ps-AF' : 'fa-AF' }}" dir="rtl">
 <!--<![endif]-->
 <!-- BEGIN HEAD -->
 
@@ -23,6 +23,8 @@
     <link href="{{ asset('css/all.css') }}" rel="stylesheet">
 
     <link href="{{ asset('css/archive-column-filters.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/vendor/tabler-1.8.6.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/archive-workspace.css') }}" rel="stylesheet">
     @stack('styles')
     <style>
         .ltr {
@@ -74,7 +76,8 @@
 </head>
 <!-- END HEAD -->
 
-<body class="page-container-bg-solid page-header-fixed page-sidebar-closed-hide-logo page-sidebar-fixed">
+<body class="archive-workspace page-container-bg-solid page-header-fixed page-sidebar-closed-hide-logo page-sidebar-fixed">
+    <a class="archive-skip-link" href="#archive-main">{{ __('general.main_content') }}</a>
     <!-- BEGIN HEADER -->
     @include('layouts.header')
     <!-- END HEADER -->
@@ -88,7 +91,7 @@
             <!-- BEGIN SIDEBAR -->
             <!-- DOC: Set data-auto-scroll="false" to disable the sidebar from auto scrolling/focusing -->
             <!-- DOC: Change data-auto-speed="200" to adjust the sub menu slide up/down speed -->
-            <div class="page-sidebar navbar-collapse collapse portlet">
+            <div id="archive-sidebar" class="page-sidebar navbar-collapse collapse">
                 <!-- BEGIN SIDEBAR MENU -->
                 <!-- DOC: Apply "page-sidebar-menu-light" class right after "page-sidebar-menu" to enable light sidebar menu style(without borders) -->
                 <!-- DOC: Apply "page-sidebar-menu-hover-submenu" class right after "page-sidebar-menu" to enable hoverable(hover vs accordion) sub menu mode -->
@@ -105,9 +108,10 @@
         <!-- BEGIN CONTENT -->
         <div class="page-content-wrapper">
             <!-- BEGIN CONTENT BODY -->
-            <div class="page-content" style="padding-top:0px;">
+            <main id="archive-main" class="page-content" tabindex="-1">
                 <!-- BEGIN PAGE HEAD-->
-                <div class="page-head portlet" style="padding-right:20px;">
+                @if (filled($title ?? null) || filled($description ?? null))
+                <div class="page-head">
                     <!-- BEGIN PAGE TITLE -->
                     <div class="page-title">
                         <h1>{{ $title ?? "" }} 
@@ -117,11 +121,12 @@
                     <!-- END PAGE TITLE -->
                  
                 </div>
+                @endif
                 <!-- END PAGE HEAD-->
                 <!-- BEGIN PAGE BASE CONTENT -->
                 @yield('content')
                 <!-- END PAGE BASE CONTENT -->
-            </div>
+            </main>
             <!-- END CONTENT BODY -->
         </div>
         <!-- END CONTENT -->

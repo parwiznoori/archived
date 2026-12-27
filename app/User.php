@@ -112,6 +112,11 @@ class User extends Authenticatable implements OAuthenticatable
             || $this->hasAnyRole(['super-admin', 'system-developer']);
     }
 
+    public function canViewArchiveUserActivityReport(): bool
+    {
+        return $this->type === 2 || $this->canAny(['archiveuser_activity_report', 'view-archive']);
+    }
+
     public function rolesNames()
     {
         return $this->belongsToMany(\App\Models\Role::class,'model_has_roles','model_id','role_id');

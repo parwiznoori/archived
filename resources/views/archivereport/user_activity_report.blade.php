@@ -3,116 +3,7 @@
 @section('title', 'گزارش فعالیت کاربران')
 
 @push('styles')
-<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { font-family: 'Noto Naskh Arabic', sans-serif; direction: rtl; background: #f0f4f8; }
-
-.rpt-wrap { max-width: 1400px; margin: 24px auto; padding: 0 16px; }
-
-/* ══ Top bar ══ */
-.top-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
-.top-bar h1 { font-size:20px; font-weight:700; color:#1a2942; margin:0; }
-.top-bar .period-tag { background:#1a2942; color:#fff; font-size:12px; padding:4px 14px; border-radius:20px; }
-
-/* ══ Filter card ══ */
-.filter-card {
-    background:#fff; border-radius:12px; padding:18px 22px;
-    margin-bottom:22px; box-shadow:0 1px 6px rgba(0,0,0,.07);
-    display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end;
-}
-.fg { display:flex; flex-direction:column; gap:5px; }
-.fg label { font-size:11px; color:#667; font-weight:600; }
-.fg select,
-.fg input[type="text"],
-.fg input[type="date"] {
-    font-family:'Noto Naskh Arabic',sans-serif; font-size:13px;
-    padding:7px 11px; border:1px solid #d0d7e2; border-radius:8px;
-    background:#f8fafc; min-width:160px; color:#1a2942;
-}
-.fg select:focus, .fg input:focus { outline:none; border-color:#3b82f6; background:#fff; }
-
-.btn-filter {
-    font-family:'Noto Naskh Arabic',sans-serif; font-size:13px;
-    padding:8px 20px; border-radius:8px; border:none;
-    cursor:pointer; font-weight:600; transition:opacity .15s; text-decoration:none;
-    display:inline-flex; align-items:center; gap:5px;
-}
-.btn-filter:hover { opacity:.85; }
-.btn-blue  { background:#3b82f6; color:#fff; }
-.btn-gray  { background:#e5e7eb; color:#374151; }
-.btn-green { background:#10b981; color:#fff; }
-
-/* ══ Stat cards ══ */
-.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
-.stat-card {
-    background:#fff; border-radius:12px; padding:18px 20px;
-    display:flex; align-items:center; gap:14px;
-    box-shadow:0 1px 6px rgba(0,0,0,.07); border-right:4px solid transparent;
-}
-.stat-card.blue   { border-color:#3b82f6; }
-.stat-card.green  { border-color:#10b981; }
-.stat-card.orange { border-color:#f59e0b; }
-.stat-card.purple { border-color:#8b5cf6; }
-.stat-icon { width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0; }
-.blue   .stat-icon { background:#eff6ff; }
-.green  .stat-icon { background:#ecfdf5; }
-.orange .stat-icon { background:#fffbeb; }
-.purple .stat-icon { background:#f5f3ff; }
-.stat-info .val { font-size:26px; font-weight:800; color:#1a2942; line-height:1; }
-.stat-info .lbl { font-size:11px; color:#6b7280; margin-top:4px; }
-
-/* ══ Two panels ══ */
-.panels-row { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-.panel { background:#fff; border-radius:12px; box-shadow:0 1px 6px rgba(0,0,0,.07); overflow:hidden; }
-
-.panel-header { padding:14px 18px; display:flex; align-items:center; justify-content:space-between; }
-.panel-header.blue-h  { background:#eff6ff; border-bottom:2px solid #3b82f6; }
-.panel-header.amber-h { background:#fffbeb; border-bottom:2px solid #f59e0b; }
-.panel-header h2 { font-size:14px; font-weight:700; color:#1a2942; margin:0; }
-
-.badge { font-size:11px; padding:3px 10px; border-radius:20px; font-weight:700; }
-.badge-blue  { background:#3b82f6; color:#fff; }
-.badge-amber { background:#f59e0b; color:#fff; }
-
-/* ══ User tables (بدون جزئیات و بدون قابلیت باز شدن) ══ */
-.user-list { padding:10px 14px; }
-
-.user-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 20px;
-}
-
-.user-table th {
-    background: #f8fafc;
-    padding: 12px 10px;
-    text-align: center;
-    font-size: 13px;
-    font-weight: 700;
-    color: #1a2942;
-    border-bottom: 2px solid #e5e7eb;
-}
-
-.user-table td {
-    padding: 10px;
-    text-align: center;
-    font-size: 13px;
-    color: #374151;
-    border-bottom: 1px solid #f3f4f6;
-}
-
-.user-table tr:hover td {
-    background: #f9fafb;
-}
-
-.empty-state { text-align:center; padding:40px 20px; color:#9ca3af; font-size:14px; }
-.empty-state .icon { font-size:36px; margin-bottom:10px; }
-
-/* ══ Responsive ══ */
-@media (max-width:900px) { .panels-row { grid-template-columns:1fr; } .stats-row { grid-template-columns:repeat(2,1fr); } }
-@media (max-width:560px) { .stats-row { grid-template-columns:1fr 1fr; } .filter-card { flex-direction:column; } }
-</style>
+    <link href="{{ asset('css/archive-activity-report.css') }}" rel="stylesheet">
 @endpush
 
 @section('content')
@@ -120,18 +11,18 @@ body { font-family: 'Noto Naskh Arabic', sans-serif; direction: rtl; background:
     $pLabels = ['today'=>'امروز','week'=>'این هفته','month'=>'این ماه','year'=>'امسال','custom'=>'دوره سفارشی'];
 @endphp
 
-<div class="rpt-wrap">
+<div class="rpt-wrap archive-report">
 
     {{-- ══ Top bar ══ --}}
-    <div class="top-bar">
-        <h1>📊 گزارش فعالیت کاربران</h1>
+    <div class="rpt-title">
+        <h1>گزارش فعالیت کاربران</h1>
         <span class="period-tag">{{ $pLabels[$dateFilter] ?? $dateFilter }}</span>
     </div>
 
     {{-- ══ Filters ══ --}}
-    <form method="GET" action="{{ route('archiveuser_activity_report') }}" class="filter-card" id="filterForm">
+    <form method="GET" action="{{ route('archiveuser_activity_report') }}" class="tabler-card filter-card" id="filterForm">
         <div class="fg">
-            <label>تاریخ </label>
+            <label for="dateFilterSel">تاریخ</label>
             <select name="date_filter" id="dateFilterSel" onchange="toggleCustomDates(this.value)">
                 <option value="today"  {{ $dateFilter=='today'  ?'selected':'' }}>امروز</option>
                 <option value="week"   {{ $dateFilter=='week'   ?'selected':'' }}>این هفته</option>
@@ -142,31 +33,31 @@ body { font-family: 'Noto Naskh Arabic', sans-serif; direction: rtl; background:
         </div>
 
         <div class="fg" id="startDateWrap" style="{{ $dateFilter=='custom' ? '' : 'display:none' }}">
-            <label>از تاریخ (شمسی)</label>
+            <label for="start_date_shamsi">از تاریخ (شمسی)</label>
             <input type="text" id="start_date_shamsi" placeholder="مثال: 1403/07/01" autocomplete="off"
                 value="{{ $startDate ? app(\App\Http\Controllers\Archive\ArchiveUserActivityReportController::class)->toShamsiPublic($startDate, false) : '' }}">
             <input type="hidden" name="start_date" id="start_date_gregorian" value="{{ $startDate }}">
         </div>
 
         <div class="fg" id="endDateWrap" style="{{ $dateFilter=='custom' ? '' : 'display:none' }}">
-            <label>تا تاریخ (شمسی)</label>
+            <label for="end_date_shamsi">تا تاریخ (شمسی)</label>
             <input type="text" id="end_date_shamsi" placeholder="مثال: 1403/07/30" autocomplete="off"
                 value="{{ $endDate ? app(\App\Http\Controllers\Archive\ArchiveUserActivityReportController::class)->toShamsiPublic($endDate, false) : '' }}">
             <input type="hidden" name="end_date" id="end_date_gregorian" value="{{ $endDate }}">
         </div>
 
         <div class="fg">
-            <label>نوعیت کاربر</label>
+            <label for="userTypeSel">نوعیت کاربر</label>
             <select name="user_type" id="userTypeSel" onchange="this.form.submit()">
                 <option value="all" {{ ($userType??'all')=='all' ? 'selected' : '' }}>— همه —</option>
-                <option value="de"  {{ ($userType??'')=='de'    ? 'selected' : '' }}>✏️ درج‌کننده</option>
-                <option value="qc"  {{ ($userType??'')=='qc'    ? 'selected' : '' }}>✅ کنترول‌کننده</option>
+                <option value="de"  {{ ($userType??'')=='de'    ? 'selected' : '' }}>درج‌کننده</option>
+                <option value="qc"  {{ ($userType??'')=='qc'    ? 'selected' : '' }}>کنترول‌کننده</option>
             </select>
         </div>
 
         <div class="fg">
-            <label>کاربر</label>
-            <select name="user_id">
+            <label for="report-user">کاربر</label>
+            <select name="user_id" id="report-user">
                 <option value="">— همه کاربران —</option>
                 @foreach($users as $u)
                     <option value="{{ $u->id }}" {{ $userId==$u->id ? 'selected' : '' }}>{{ $u->name }}</option>
@@ -174,36 +65,38 @@ body { font-family: 'Noto Naskh Arabic', sans-serif; direction: rtl; background:
             </select>
         </div>
 
-        <button type="submit" class="btn-filter btn-blue">🔍 جستجو</button>
-        <a href="{{ route('archiveuser_activity_report') }}" class="btn-filter btn-gray">↺ پاک</a>
-        <button type="button" class="btn-filter btn-green" id="exportExcelBtn">📥 خروجی اکسل</button>
+        <div class="filter-actions">
+            <button type="submit" class="btn-filter btn-blue"><i class="fa fa-search" aria-hidden="true"></i> جستجو</button>
+            <a href="{{ route('archiveuser_activity_report') }}" class="btn-filter btn-gray">پاک‌کردن فیلترها</a>
+            <button type="button" class="btn-filter btn-green" id="exportExcelBtn"><i class="fa fa-file-excel-o" aria-hidden="true"></i> خروجی اکسل</button>
+        </div>
     </form>
 
     {{-- ══ Stat cards ══ --}}
     <div class="stats-row">
-        <div class="stat-card blue">
-            <div class="stat-icon">📚</div>
+        <div class="tabler-card stat-card blue">
+            <div class="stat-icon"><i class="fa fa-book" aria-hidden="true"></i></div>
             <div class="stat-info">
                 <div class="val">{{ number_format($deUserReport['total_books']) }}</div>
                 <div class="lbl">کتاب‌های درج‌شده</div>
             </div>
         </div>
-        <div class="stat-card green">
-            <div class="stat-icon">🎓</div>
+        <div class="tabler-card stat-card green">
+            <div class="stat-icon"><i class="fa fa-graduation-cap" aria-hidden="true"></i></div>
             <div class="stat-info">
                 <div class="val">{{ number_format($deUserReport['total_students']) }}</div>
                 <div class="lbl">محصلان درج‌شده</div>
             </div>
         </div>
-        <div class="stat-card orange">
-            <div class="stat-icon">✅</div>
+        <div class="tabler-card stat-card orange">
+            <div class="stat-icon"><i class="fa fa-check-square-o" aria-hidden="true"></i></div>
             <div class="stat-info">
                 <div class="val">{{ number_format($qcUserReport['total_books']) }}</div>
                 <div class="lbl">کتاب‌های کنترول‌شده</div>
             </div>
         </div>
-        <div class="stat-card purple">
-            <div class="stat-icon">👥</div>
+        <div class="tabler-card stat-card purple">
+            <div class="stat-icon"><i class="fa fa-users" aria-hidden="true"></i></div>
             <div class="stat-info">
                 <div class="val">{{ number_format($qcUserReport['total_students']) }}</div>
                 <div class="lbl">محصلان کنترول‌شده</div>
@@ -215,25 +108,25 @@ body { font-family: 'Noto Naskh Arabic', sans-serif; direction: rtl; background:
     <div class="panels-row">
 
         {{-- DE Panel --}}
-        <div class="panel">
-            <div class="panel-header blue-h">
-                <h2>✏️ درج‌کنندگان</h2>
-                <span class="badge badge-blue">{{ $deUserReport['total_users'] }} کاربر</span>
+        <section class="tabler-card">
+            <div class="tabler-card-header report-panel-header">
+                <h2 id="activity-entry-title">درج‌کنندگان</h2>
+                <span class="report-count">{{ $deUserReport['total_users'] }} کاربر</span>
             </div>
-            <div class="user-list">
+            <div class="tabler-card-body user-list" tabindex="0" role="region" aria-labelledby="activity-entry-title">
                 @if(count($deUserReport['users']) > 0)
                 <table class="user-table">
                     <thead>
                         <tr>
-                            <th>#</th>
-                            <th>نام کاربر</th>
-                            <th>ایمیل</th>
-                            <th>تعداد کتاب</th>
-                            <th>تعداد محصل</th>
-                            <th>تکمیل</th>
-                            <th>صرف نظر</th>
-                            <th>ناتکمیل</th>
-                            <th>معمولی</th>
+                            <th scope="col">#</th>
+                            <th scope="col">نام کاربر</th>
+                            <th scope="col">ایمیل</th>
+                            <th scope="col">تعداد کتاب</th>
+                            <th scope="col">تعداد محصل</th>
+                            <th scope="col">تکمیل</th>
+                            <th scope="col">صرف نظر</th>
+                            <th scope="col">ناتکمیل</th>
+                            <th scope="col">معمولی</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -241,7 +134,7 @@ body { font-family: 'Noto Naskh Arabic', sans-serif; direction: rtl; background:
                         <tr>
                             <td>{{ $index + 1 }}</td>
                             <td style="text-align:right; padding-right:14px;">{{ $user['user_name'] }}</td>
-                            <td>{{ $user['user_email'] }}</td>
+                            <td><bdi>{{ $user['user_email'] }}</bdi></td>
                             <td>{{ number_format($user['total_books']) }}</td>
                             <td>{{ number_format($user['total_students']) }}</td>
                             <td style="color:#10b981; font-weight:700;">{{ number_format($user['books_complete'] ?? 0) }}</td>
@@ -253,32 +146,32 @@ body { font-family: 'Noto Naskh Arabic', sans-serif; direction: rtl; background:
                     </tbody>
                 </table>
                 @else
-                <div class="empty-state"><div class="icon">📭</div>در این دوره فعالیتی ثبت نشده است</div>
+                <p class="empty-state">در این دوره فعالیتی ثبت نشده است</p>
                 @endif
             </div>
-        </div>
+        </section>
 
         {{-- QC Panel --}}
-        <div class="panel">
-            <div class="panel-header amber-h">
-                <h2>✅ کنترول‌کنندگان</h2>
-                <span class="badge badge-amber">{{ $qcUserReport['total_users'] }} کاربر</span>
+        <section class="tabler-card">
+            <div class="tabler-card-header report-panel-header">
+                <h2 id="activity-review-title">کنترول‌کنندگان</h2>
+                <span class="report-count">{{ $qcUserReport['total_users'] }} کاربر</span>
             </div>
-            <div class="user-list">
+            <div class="tabler-card-body user-list" tabindex="0" role="region" aria-labelledby="activity-review-title">
                 @if(count($qcUserReport['users']) > 0)
                 <table class="user-table">
                     <thead>
                         <tr>
-                            <th>#</th>
-                            <th>نام کاربر</th>
-                            <th>کتاب‌های معرفی‌شده (کل)</th>
-                            <th>کتاب‌های کنترول‌شده در دوره</th>
-                            <th>محصلین کنترول‌شده در دوره</th>
-                            <th>محصلین رد شده</th>
-                            <th>محصلین تایید شده</th>
-                            <th>رد شده</th>
-                            <th>تایید شده</th>
-                            <th>کار نشده</th>
+                            <th scope="col">#</th>
+                            <th scope="col">نام کاربر</th>
+                            <th scope="col">کتاب‌های معرفی‌شده (کل)</th>
+                            <th scope="col">کتاب‌های کنترول‌شده در دوره</th>
+                            <th scope="col">محصلین کنترول‌شده در دوره</th>
+                            <th scope="col">محصلین رد شده</th>
+                            <th scope="col">محصلین تایید شده</th>
+                            <th scope="col">رد شده</th>
+                            <th scope="col">تایید شده</th>
+                            <th scope="col">کار نشده</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -299,10 +192,10 @@ body { font-family: 'Noto Naskh Arabic', sans-serif; direction: rtl; background:
                     </tbody>
                 </table>
                 @else
-                <div class="empty-state"><div class="icon">📭</div>در این دوره فعالیتی ثبت نشده است</div>
+                <p class="empty-state">در این دوره فعالیتی ثبت نشده است</p>
                 @endif
             </div>
-        </div>
+        </section>
 
     </div>{{-- /.panels-row --}}
 </div>{{-- /.rpt-wrap --}}

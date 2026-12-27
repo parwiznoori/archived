@@ -25,14 +25,16 @@ Carbon::setLocale('da');
 
 
             <a href="{{ url($logo_url_redirect) }}">
-                <img src="{{  asset('img/hemis-logo.png') }}" alt="logo" class="logo-default" style="margin: 10px 20px" height="50" /> </a>
+                <img src="{{ asset('img/hemis-logo.png') }}" alt="{{ __('general.hemis') }}" class="logo-default" height="42" /> </a>
             <div class="menu-toggler sidebar-toggler">
                 <!-- DOC: Remove the above "hide" to enable the sidebar toggler button on header -->
             </div>
         </div>
         <!-- END LOGO -->
         <!-- BEGIN RESPONSIVE MENU TOGGLER -->
-        <a href="javascript:;" class="menu-toggler responsive-toggler" data-toggle="collapse" data-target=".navbar-collapse"> </a>
+        <button type="button" class="menu-toggler responsive-toggler" data-toggle="collapse" data-target="#archive-sidebar" aria-controls="archive-sidebar" aria-expanded="false" aria-label="{{ __('general.main_menu') }}">
+            <i class="fa fa-bars" aria-hidden="true"></i>
+        </button>
         <!-- END RESPONSIVE MENU TOGGLER -->
         <!-- BEGIN PAGE ACTIONS -->
         <!-- DOC: Remove "hide" class to enable the page header actions -->

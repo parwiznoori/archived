@@ -1,0 +1,193 @@
+@font-face {
+    font-family: "Archive UI";
+    src: url("../fonts/Nazanin-Regular.ttf") format("truetype");
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Archive UI";
+    src: url("../fonts/Nazanin-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+}
+
+.archive-workspace {
+    --archive-bg: #f1f5fa;
+    --archive-ink: #172b49;
+    --archive-muted: #4e6080;
+    --archive-border: #dbe4ef;
+    --archive-sidebar: #112540;
+    --archive-sidebar-hover: #213b5f;
+    --archive-accent: #174e90;
+    --tblr-bg-surface: #fff;
+    --tblr-body-color: var(--archive-ink);
+    --tblr-border-width: 1px;
+    --tblr-border-color-translucent: var(--archive-border);
+    --tblr-fill-quaternary: #f5f8fc;
+    --tblr-border-radius-scale: 1.5;
+    color-scheme: light;
+    color: var(--archive-ink);
+    background: var(--archive-bg);
+}
+
+/* The legacy CSS sets font-family with !important on these elements. */
+.archive-workspace,
+.archive-workspace :is(h1, h2, h3, h4, h5, p, th, td, li, span, div, label, input, select, button, textarea) {
+    font-family: "Archive UI", Tahoma, sans-serif !important;
+}
+
+.archive-workspace .archive-skip-link {
+    position: fixed;
+    inset-block-start: 8px;
+    inset-inline-start: 12px;
+    z-index: 10000;
+    padding: 10px 16px;
+    transform: translateY(-150%);
+    color: #fff;
+    background: var(--archive-sidebar);
+    border-radius: 8px;
+}
+
+.archive-workspace .archive-skip-link:focus {
+    transform: none;
+}
+
+.archive-workspace :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--archive-accent);
+    outline-offset: 3px;
+}
+
+.archive-workspace .page-header.navbar {
+    background: #fff;
+    border-block-end: 1px solid var(--archive-border);
+    box-shadow: var(--tblr-shadow-card);
+}
+
+.archive-workspace .page-header.navbar .page-logo .logo-default {
+    inline-size: auto;
+    margin: 15px 0 0;
+}
+
+.archive-workspace .page-header.navbar .page-actions .btn.dropdown-toggle {
+    color: var(--archive-ink);
+    background: #f0f5fb;
+    border: 1px solid var(--archive-border);
+    border-radius: var(--tblr-border-radius) !important;
+}
+
+.archive-workspace .page-header.navbar .responsive-toggler {
+    border: 0;
+    background: transparent;
+    color: var(--archive-ink);
+    font-size: 20px;
+    min-inline-size: 38px;
+    min-block-size: 38px;
+}
+
+.archive-workspace .page-header.navbar .top-menu .navbar-nav > li.dropdown-user > a > .username {
+    color: var(--archive-ink);
+}
+
+.archive-workspace .page-sidebar-wrapper .page-sidebar,
+.archive-workspace.page-sidebar-closed.page-sidebar-fixed .page-sidebar-wrapper .page-sidebar:hover,
+.archive-workspace.page-sidebar-closed .page-sidebar .page-sidebar-menu:hover .sub-menu {
+    background: var(--archive-sidebar);
+}
+
+.archive-workspace .page-sidebar .page-sidebar-menu {
+    padding: 12px 8px;
+}
+
+.archive-workspace .page-sidebar-menu > li > a,
+.archive-workspace .page-sidebar-menu .sub-menu > li > a {
+    border-radius: 7px !important;
+}
+
+.archive-workspace .page-sidebar .page-sidebar-menu > li > a,
+.archive-workspace .page-sidebar .page-sidebar-menu .sub-menu > li > a {
+    color: #e7eefc;
+    border-color: transparent;
+}
+
+.archive-workspace .page-sidebar .page-sidebar-menu li > a > i {
+    color: #b6cef3;
+}
+
+.archive-workspace .page-sidebar .page-sidebar-menu li:is(.open, :hover) > a,
+.archive-workspace .page-sidebar .page-sidebar-menu .sub-menu > li:is(.open, :hover) > a {
+    background: var(--archive-sidebar-hover);
+    color: #fff;
+}
+
+.archive-workspace .page-sidebar .page-sidebar-menu li.active > a,
+.archive-workspace .page-sidebar .page-sidebar-menu .sub-menu > li.active > a {
+    background: #254572 !important;
+    color: #fff;
+}
+
+.archive-workspace .page-sidebar .page-sidebar-menu .sub-menu > li:is(.open, :hover) > a {
+    background: var(--archive-sidebar-hover) !important;
+}
+
+.archive-workspace .page-sidebar .page-sidebar-menu li > a:focus-visible {
+    outline-color: #a7c8fc;
+    outline-offset: -2px;
+}
+
+.archive-workspace .page-content-wrapper .page-content {
+    background: var(--archive-bg);
+    padding: clamp(14px, 2.2vw, 30px);
+}
+
+.archive-workspace .page-head .page-title > h1 {
+    color: var(--archive-ink);
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+}
+
+.archive-workspace .page-content .portlet.light {
+    border: 1px solid var(--archive-border);
+    border-radius: var(--tblr-border-radius-lg) !important;
+    box-shadow: var(--tblr-shadow-card);
+}
+
+.archive-workspace .page-content .portlet.light > .portlet-title {
+    border-color: var(--archive-border);
+}
+
+.archive-workspace .page-content .form-control {
+    border-color: #9aabc2;
+    border-radius: var(--tblr-border-radius) !important;
+}
+
+.archive-workspace .page-content .btn:not(.btn-circle) {
+    border-radius: var(--tblr-border-radius) !important;
+}
+
+.archive-workspace .page-content .table > thead > tr > th {
+    color: var(--archive-ink);
+    background-color: #edf3fa;
+    border-color: var(--archive-border);
+    vertical-align: middle;
+}
+
+.archive-workspace .page-footer .page-footer-inner {
+    color: var(--archive-muted);
+}
+
+@media (max-width: 991px) {
+    .archive-workspace .page-sidebar-wrapper .page-sidebar {
+        margin: 0;
+    }
+
+    .archive-workspace .page-header.navbar .page-logo {
+        width: auto;
+        padding-inline: 12px;
+    }
+
+    .archive-workspace .page-header.navbar .page-logo .logo-default {
+        max-inline-size: 125px;
+        object-fit: contain;
+    }
+}
+

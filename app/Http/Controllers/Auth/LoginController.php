@@ -52,6 +52,12 @@ class LoginController extends Controller
                 ->withErrors(['email' => $result['message'] ?? __('auth.failed')]);
         }
 
+        if ($result['user']->canViewArchiveUserActivityReport()) {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('archiveuser_activity_report');
+        }
+
         return redirect()->intended($this->redirectTo);
     }
 

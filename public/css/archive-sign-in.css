@@ -1,0 +1,276 @@
+@font-face {
+    font-family: "Archive Nazanin";
+    src: url("../fonts/Nazanin-Regular.ttf") format("truetype");
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Archive Nazanin";
+    src: url("../fonts/Nazanin-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: light;
+    --canvas: #eef3f8;
+    --paper: #fff;
+    --ink: #142746;
+    --muted: #465873;
+    --border: #899ab0;
+    --primary: #153f77;
+    --primary-hover: #102f5b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    color: var(--ink);
+    background: radial-gradient(ellipse at 90% 5%, #e0ebf8, transparent 58%), var(--canvas);
+    font-family: "Archive Nazanin", Tahoma, sans-serif;
+    font-size: 18px;
+    line-height: 1.45;
+}
+
+.sign-in {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 17px;
+    min-block-size: 100vh;
+    min-block-size: 100svh;
+    padding: clamp(16px, 4vw, 54px);
+}
+
+.sign-in__card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    inline-size: min(100%, 1040px);
+    overflow: hidden;
+    border: 1px solid #dce5ef;
+    border-radius: 26px;
+    background: var(--paper);
+    box-shadow: 0 22px 70px #18365820, 0 2px 6px #1836580b;
+}
+
+.sign-in__panel {
+    align-self: center;
+    padding: clamp(30px, 5vw, 58px);
+}
+
+.sign-in__logo {
+    display: block;
+    inline-size: 145px;
+    max-inline-size: 100%;
+    block-size: auto;
+    margin-block-end: 22px;
+}
+
+.sign-in__header {
+    margin-block-end: 20px;
+}
+
+.sign-in__header h1 {
+    margin: 0;
+    font-size: clamp(32px, 4vw, 43px);
+    line-height: 1.15;
+}
+
+.sign-in__instruction {
+    margin: 6px 0 0;
+    color: var(--muted);
+}
+
+.sign-in__form,
+.sign-in__field {
+    display: grid;
+}
+
+.sign-in__form {
+    gap: 12px;
+}
+
+.sign-in__field {
+    gap: 4px;
+}
+
+.sign-in__field label {
+    font-weight: 700;
+}
+
+.sign-in__field input,
+.sign-in__field select {
+    inline-size: 100%;
+    min-block-size: 46px;
+    padding: 7px 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #f8fafc;
+    color: var(--ink);
+    font: inherit;
+}
+
+.sign-in__field input[dir="ltr"] {
+    font-family: system-ui, sans-serif;
+    font-size: 16px;
+    text-align: left;
+}
+
+.sign-in__field input[aria-invalid="true"] {
+    border-color: #a22632;
+}
+
+.sign-in__error,
+.sign-in__status {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.sign-in__error {
+    color: #a22632;
+}
+
+.sign-in__status {
+    margin-block-end: 16px;
+    padding: 9px 13px;
+    border-radius: 9px;
+    background: #e7f5ee;
+    color: #15543a;
+}
+
+.sign-in__options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 16px;
+}
+
+.sign-in__remember,
+.sign-in__options a,
+.sign-in__back {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+}
+
+.sign-in__remember {
+    gap: 8px;
+    cursor: pointer;
+}
+
+.sign-in__remember input {
+    margin: 0;
+    inline-size: 17px;
+    block-size: 17px;
+    accent-color: var(--primary);
+}
+
+.sign-in a {
+    color: var(--primary);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+.sign-in__submit {
+    min-block-size: 49px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    font: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sign-in__submit:hover {
+    background: var(--primary-hover);
+}
+
+.sign-in__back {
+    justify-self: center;
+}
+
+.sign-in :focus-visible {
+    outline: 3px solid #1e65b5;
+    outline-offset: 3px;
+}
+
+.sign-in__photo {
+    display: flex;
+    align-items: end;
+    min-block-size: 100%;
+    padding: clamp(27px, 4.5vw, 56px);
+    color: #fff;
+    background:
+        linear-gradient(180deg, #081a31 0%, transparent 37%, #081a3129 47%, #081a31 89%),
+        url("../img/login/bg1.jpg") center / cover no-repeat,
+        #10243d;
+}
+
+.sign-in__caption::before {
+    display: block;
+    inline-size: 42px;
+    block-size: 3px;
+    margin-block-end: 12px;
+    border-radius: 3px;
+    background: #e6be79;
+    content: "";
+}
+
+.sign-in__caption p {
+    margin: 0 0 4px;
+    color: #f1dab4;
+    font-size: 19px;
+}
+
+.sign-in__caption span {
+    display: block;
+    font-size: clamp(30px, 4vw, 43px);
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.sign-in__footer {
+    color: var(--muted);
+    font: 12px/1.5 system-ui, sans-serif;
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    .sign-in__card {
+        grid-template-columns: minmax(0, 1fr);
+        max-inline-size: 500px;
+        border-radius: 20px;
+    }
+
+    .sign-in__panel {
+        padding: clamp(21px, 5vw, 36px);
+    }
+
+    .sign-in__photo {
+        min-block-size: 142px;
+        padding: 17px 22px;
+        background-position: center, center 48%;
+    }
+
+    .sign-in__caption::before {
+        margin-block-end: 6px;
+    }
+
+    .sign-in__caption p {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 380px) {
+    .sign-in__options {
+        column-gap: 9px;
+        font-size: 16px;
+    }
+}
