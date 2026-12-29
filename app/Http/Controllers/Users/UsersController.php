@@ -169,14 +169,9 @@ class UsersController extends Controller
 
     $universityIds = $user->universities()->pluck('universities.id');
     
-    $departments = Department::leftJoin('department_types', 'department_types.id', '=', 'departments.department_type_id')
-                        ->leftJoin('faculties', 'faculties.id', '=', 'departments.faculty_id')
-                        ->select(
-                            'departments.id',
-                            \DB::raw('CONCAT(departments.name, " [ پوهنځی : ", faculties.name , "] (", department_types.name,")") as text')
-                        )
-                        ->whereIn('departments.university_id', $universityIds)
-                        ->pluck('text', 'id');
+    $departments = Department::forSelection()
+        ->whereIn('departments.university_id', $universityIds)
+        ->pluck('text', 'id');
 
     // === رول‌ها مطابق create() ===
     if (auth()->user()->hasRole('system-developer')) {

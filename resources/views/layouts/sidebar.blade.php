@@ -60,30 +60,12 @@
             </a>
             <ul class="sub-menu">
                 @if (auth()->user()->can(['archive_report']))
-                <li class="nav-item {{ request()->is('archive_report') ? 'active' : '' }}">
+                <li class="nav-item {{ request()->routeIs('archive_report', 'archive_report2', 'archive_report3') ? 'active' : '' }}">
                     <a href="{{ route('archive_report') }}" class="nav-link">
                         <i class="icon-speedometer"></i>
-                        <span class="title">{{ trans('general.dashboard') }}</span>
+                        <span class="title">{{ __('archive_dashboard.overview') }}</span>
                     </a>
                 </li>
-                @endif
-
-                @if (auth()->user()->can(['archive_report']))
-                    <li class="nav-item {{ request()->is('archive_report2') ? 'active' : '' }}">
-                        <a href="{{ route('archive_report2') }}" class="nav-link ">
-                            <i class="icon-graph"></i>
-                            <span class="title">{{ trans('general.generate_statistics_simple') }}</span>
-                        </a>
-                    </li>
-                @endif
-
-                @if (auth()->user()->can(['archive_report']))
-                    <li class="nav-item {{ request()->is('archive_report3') ? 'active' : '' }}">
-                        <a href="{{ route('archive_report3') }}" class="nav-link ">
-                            <i class="icon-docs"></i>
-                            <span class="title">{{ trans('general.generate_statistics_doc') }}</span>
-                        </a>
-                    </li>
                 @endif
 
                  @if (auth()->user()->can(['archivebook_report']))

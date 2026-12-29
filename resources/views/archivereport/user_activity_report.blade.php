@@ -4,6 +4,7 @@
 
 @push('styles')
     <link href="{{ asset('css/archive-activity-report.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/plugins/persiandatepicker/css/persianDatepicker-default.css') }}" rel="stylesheet">
 @endpush
 
 @section('content')
@@ -34,21 +35,27 @@
 
         <div class="fg" id="startDateWrap" style="{{ $dateFilter=='custom' ? '' : 'display:none' }}">
             <label for="start_date_shamsi">از تاریخ (شمسی)</label>
-            <input type="text" id="start_date_shamsi" placeholder="مثال: 1403/07/01" autocomplete="off"
-                value="{{ $startDate ? app(\App\Http\Controllers\Archive\ArchiveUserActivityReportController::class)->toShamsiPublic($startDate, false) : '' }}">
+            <div class="activity-report-date">
+                <input type="text" id="start_date_shamsi" placeholder="مثال: 1403/07/01" autocomplete="off"
+                    value="{{ $startDate ? app(\App\Http\Controllers\Archive\ArchiveUserActivityReportController::class)->toShamsiPublic($startDate, false) : '' }}">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+            </div>
             <input type="hidden" name="start_date" id="start_date_gregorian" value="{{ $startDate }}">
         </div>
 
         <div class="fg" id="endDateWrap" style="{{ $dateFilter=='custom' ? '' : 'display:none' }}">
             <label for="end_date_shamsi">تا تاریخ (شمسی)</label>
-            <input type="text" id="end_date_shamsi" placeholder="مثال: 1403/07/30" autocomplete="off"
-                value="{{ $endDate ? app(\App\Http\Controllers\Archive\ArchiveUserActivityReportController::class)->toShamsiPublic($endDate, false) : '' }}">
+            <div class="activity-report-date">
+                <input type="text" id="end_date_shamsi" placeholder="مثال: 1403/07/30" autocomplete="off"
+                    value="{{ $endDate ? app(\App\Http\Controllers\Archive\ArchiveUserActivityReportController::class)->toShamsiPublic($endDate, false) : '' }}">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+            </div>
             <input type="hidden" name="end_date" id="end_date_gregorian" value="{{ $endDate }}">
         </div>
 
         <div class="fg">
             <label for="userTypeSel">نوعیت کاربر</label>
-            <select name="user_type" id="userTypeSel" onchange="this.form.submit()">
+            <select name="user_type" id="userTypeSel" onchange="this.form.requestSubmit()">
                 <option value="all" {{ ($userType??'all')=='all' ? 'selected' : '' }}>— همه —</option>
                 <option value="de"  {{ ($userType??'')=='de'    ? 'selected' : '' }}>درج‌کننده</option>
                 <option value="qc"  {{ ($userType??'')=='qc'    ? 'selected' : '' }}>کنترول‌کننده</option>
@@ -202,6 +209,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('assets/plugins/persiandatepicker/js/persianDatepicker.min.js') }}"></script>
 <script>
 // داده JSON برای Excel
 const REPORT_DATA = {
@@ -262,18 +270,52 @@ function parseShamsiInput(val) {
     return '';
 }
 
-document.getElementById('start_date_shamsi').addEventListener('blur', function() {
-    document.getElementById('start_date_gregorian').value = parseShamsiInput(this.value);
-});
-document.getElementById('end_date_shamsi').addEventListener('blur', function() {
-    document.getElementById('end_date_gregorian').value = parseShamsiInput(this.value);
-});
-document.getElementById('filterForm').addEventListener('submit', function() {
-    var sv = document.getElementById('start_date_shamsi').value;
-    var ev = document.getElementById('end_date_shamsi').value;
-    if (sv) document.getElementById('start_date_gregorian').value = parseShamsiInput(sv);
-    if (ev) document.getElementById('end_date_gregorian').value   = parseShamsiInput(ev);
-});
+(() => {
+    function julianDay(year, month, day) {
+        const [gy, gm, gd] = shamsiToGregorian(year, month, day).split('-').map(Number);
+        return Date.UTC(gy, gm - 1, gd) / 86400000 + 2440587.5;
+    }
+
+    const dateFields = ['start', 'end'];
+    dateFields.forEach(field => {
+        const input = document.getElementById(field + '_date_shamsi');
+        const submittedDate = document.getElementById(field + '_date_gregorian');
+        const syncDate = () => { submittedDate.value = parseShamsiInput(input.value); };
+
+        input.addEventListener('blur', syncDate);
+        document.getElementById('filterForm').addEventListener('submit', syncDate);
+
+        if (!window.jQuery?.fn.persianDatepicker) return;
+
+        const picker = $(input);
+        picker.persianDatepicker({
+            months: @json(array_values(__('archive_dashboard.months'))),
+            formatDate: 'YYYY/MM/DD',
+            isRTL: true,
+            persianNumbers: true,
+            cellWidth: 30,
+            cellHeight: 29,
+            onSelect: syncDate,
+            onShow(calendar) {
+                requestAnimationFrame(() => {
+                    const maxLeft = document.documentElement.clientWidth - calendar.outerWidth() - 8;
+                    calendar.css('left', Math.max(8, Math.min(input.getBoundingClientRect().left, maxLeft)) + window.scrollX);
+                });
+            }
+        });
+        // Use the report's date conversion for the calendar's weekday and leap-day placement.
+        const calendar = picker.persianDatepicker(true);
+        const monthLength = calendar.jDateFunctions.getLastDayOfPersianMonth.bind(calendar.jDateFunctions);
+        calendar.jDateFunctions.getJulianDayFromPersian = date => julianDay(date.year, date.month, date.date);
+        calendar.jDateFunctions.getLastDayOfPersianMonth = date => date.month === 12
+            ? julianDay(date.year + 1, 1, 1) - julianDay(date.year, 12, 1)
+            : monthLength(date);
+        calendar.render();
+        picker.on('keydown', event => {
+            if (event.key === 'Escape') calendar.hide();
+        });
+    });
+})();
 
 /* ─── اکسل (فقط خلاصه بدون جزئیات کتاب‌ها) ─── */
 document.getElementById('exportExcelBtn').addEventListener('click', function () {

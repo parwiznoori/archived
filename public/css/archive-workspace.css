@@ -175,6 +175,267 @@
     color: var(--archive-muted);
 }
 
+.archive-report-dashboard {
+    --report-books: var(--archive-accent);
+    --report-students: #168079;
+    display: grid;
+    gap: 18px;
+    font-size: 16px;
+}
+
+.archive-report-dashboard :is(.archive-report-hero, .archive-report-section, .archive-report-stat) {
+    min-inline-size: 0;
+    border: 1px solid var(--archive-border);
+    border-radius: var(--tblr-border-radius-lg) !important;
+    background-color: var(--tblr-bg-surface);
+    box-shadow: var(--tblr-shadow-card);
+}
+
+.archive-report-dashboard :is(h1, h2, p) { margin: 0; }
+.archive-report-dashboard h1 { font-size: clamp(25px, 2.8vw, 34px); font-weight: 700; }
+.archive-report-dashboard h2 { font-size: 19px; font-weight: 700; }
+.archive-report-dashboard p { color: var(--archive-muted); }
+
+.archive-report-dashboard .archive-report-hero {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding: clamp(18px, 3vw, 30px);
+    border-inline-start: 4px solid var(--archive-accent);
+}
+
+.archive-report-hero p { margin-block-start: 5px; }
+
+.archive-report-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.archive-report-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--archive-border);
+    border-radius: var(--tblr-border-radius) !important;
+    color: var(--archive-accent);
+    background: var(--tblr-fill-quaternary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.archive-report-links a:hover { border-color: var(--archive-accent); }
+.archive-report-section { padding: 20px; }
+
+.archive-report-filter {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-block-start: 10px;
+}
+
+.archive-report-filter label { display: block; }
+.archive-report-filter :is(.form-control, .btn) { min-block-size: 44px; font-size: inherit; }
+.archive-report-filter .form-control { min-inline-size: 130px; }
+.archive-report-filter .archive-report-apply { margin-block-start: 27px; }
+.archive-report-filter .archive-report-error { margin-block-start: 4px; color: #a02630; }
+
+.archive-report-overview,
+.archive-report-status-panels {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.archive-report-status-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.archive-report-dashboard .archive-report-stat {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+}
+
+.archive-report-stat h2 { color: var(--archive-muted); font-size: 16px; }
+.archive-report-stat strong { display: block; font-size: 30px; line-height: 1.3; }
+
+.archive-report-icon {
+    display: grid;
+    flex: 0 0 50px;
+    block-size: 50px;
+    place-items: center;
+    border-radius: var(--tblr-border-radius);
+    color: var(--archive-accent);
+    background: var(--tblr-fill-quaternary);
+    font-size: 20px;
+}
+
+.archive-report-chart-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+}
+
+.archive-report-legend {
+    display: flex;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.archive-report-legend li,
+.archive-report-status-list dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.archive-report-legend span,
+.archive-report-status-list dt span {
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 50%;
+}
+
+.archive-report-books { background: var(--report-books); }
+.archive-report-students { background: var(--report-students); }
+
+.archive-report-chart {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px 4px;
+    margin-block: 18px;
+}
+
+.archive-report-month { text-align: center; }
+.archive-report-month > span { display: block; margin-block-start: 5px; color: var(--archive-muted); }
+
+.archive-report-bars {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 3px;
+    block-size: 132px;
+    border-block-end: 1px solid var(--archive-border);
+    background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--archive-border) calc(25% - 1px) 25%);
+}
+
+.archive-report-bars span {
+    inline-size: min(26%, 22px);
+    block-size: var(--bar-height);
+    border-radius: 4px 4px 0 0;
+}
+
+.archive-report-empty { padding-block-start: 14px; }
+.archive-report-chart-table { border-block-start: 1px solid var(--archive-border); padding-block-start: 12px; }
+.archive-report-chart-table summary { display: list-item; cursor: pointer; color: var(--archive-accent); font-weight: 700; }
+.archive-report-chart-table summary:focus-visible { outline: 2px solid var(--archive-accent); outline-offset: 3px; }
+.archive-report-chart-table .table { margin-block: 10px 0; }
+
+.archive-report-status-list { display: grid; gap: 8px; margin: 12px 0 0; }
+.archive-report-status-list div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: var(--tblr-border-radius);
+    background: var(--tblr-fill-quaternary);
+}
+
+.archive-report-status-list dd { margin: 0; font-weight: 700; }
+.archive-report-status-completed { background: var(--report-books); }
+.archive-report-status-incomplete { background: #a26a16; }
+.archive-report-status-processing { background: #7055a6; }
+.archive-report-status-approved { background: var(--report-students); }
+.archive-report-status-rejected { background: #a02630; }
+
+.archive-report-builder .archive-report-section {
+    padding: clamp(16px, 3vw, 28px);
+}
+
+.archive-report-builder [hidden] { display: none !important; }
+
+.archive-report-fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0 0 18px;
+    border: 0;
+}
+
+.archive-report-fieldset + .archive-report-fieldset {
+    padding-block-start: 18px;
+    border-block-start: 1px solid var(--archive-border);
+}
+
+.archive-report-fieldset legend {
+    float: inline-start;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+    color: var(--archive-ink);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.archive-report-fields {
+    display: grid;
+    clear: both;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 16px;
+}
+
+.archive-report-field { min-inline-size: 0; }
+.archive-report-field label { display: block; margin-block-end: 5px; }
+.archive-report-field :is(.form-control, .select2-selection) { min-block-size: 44px; font-size: inherit; }
+.archive-report-field .select2-container { inline-size: 100% !important; }
+.archive-report-field .select2-selection { border-radius: var(--tblr-border-radius) !important; }
+.archive-report-field .select2-selection--single .select2-selection__rendered { line-height: 42px; }
+.archive-report-field .select2-selection--single .select2-selection__arrow { block-size: 42px; }
+.archive-report-field select:has(option[value=""]:checked) + .select2 .select2-selection__clear { display: none; }
+.archive-report-field .archive-report-error { margin-block-start: 4px; color: #a02630; }
+
+.archive-report-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block-start: 16px;
+    border-block-start: 1px solid var(--archive-border);
+}
+
+.archive-report-form-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 44px;
+    padding-inline: 16px;
+    font-size: inherit;
+}
+
+@media (max-width: 900px) {
+    .archive-report-chart { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .archive-report-bars { block-size: 104px; }
+}
+
+@media (max-width: 640px) {
+    .archive-report-overview, .archive-report-status-panels { grid-template-columns: minmax(0, 1fr); }
+    .archive-report-fields { grid-template-columns: minmax(0, 1fr); }
+    .archive-report-form-actions .btn { inline-size: 100%; justify-content: center; }
+    .archive-report-filter > div { flex: 1 1 130px; min-inline-size: 0; }
+    .archive-report-filter .archive-report-apply { margin-block-start: 0; }
+}
+
 @media (max-width: 991px) {
     .archive-workspace .page-sidebar-wrapper .page-sidebar {
         margin: 0;

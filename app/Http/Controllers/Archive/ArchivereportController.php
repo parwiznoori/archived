@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Archive;
 use App\Exports\AllArchiveExports;
 use App\Http\Controllers\Controller;
 use App\Models\Archive;
-use App\Models\Archivedata;
 use App\Models\Archivedatastatus;
 use App\Models\ArchiveDocType;
 use App\Models\Archiveqcstatus;
@@ -14,12 +13,15 @@ use App\Models\Department;
 use App\Models\Faculty;
 use App\Models\Grade;
 use App\Models\University;
+use App\Services\ArchiveReportSummary;
 use DB;
 use PDF;
 //use Excel;
 use Illuminate\Http\Request;
 use App\Exports\ReportResultExport;
 use Maatwebsite\Excel\Facades\Excel;
+use Morilog\Jalali\CalendarUtils;
+use Morilog\Jalali\Jalalian;
 
 
 
@@ -42,54 +44,35 @@ class ArchivereportController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    public function index()
+    public function index(Request $request, ArchiveReportSummary $summary)
     {
-        // Fetch book names and their counts from the Archive model
-        $reportarchive = Archive::select('book_name', \DB::raw('COUNT(*) as count'))
-            ->groupBy('book_name')
-            ->get();
+        $yearInput = $request->input('year');
+        if (is_string($yearInput)) {
+            $normalizedYear = str_replace(mb_str_split('٠١٢٣٤٥٦٧٨٩'), str_split('0123456789'), $yearInput);
+            $request->merge(['year' => CalendarUtils::convertNumbers($normalizedYear, true)]);
+        }
 
-        // Fetch archive names and their counts from the Archivedata model
-        $reportarchivedata = Archivedata::select('name', \DB::raw('COUNT(*) as count'))
-            ->groupBy('name')
-            ->get();
+        $filters = $request->validate([
+            'year' => ['nullable', 'integer', 'between:1000,2999'],
+            'month' => ['nullable', 'integer', 'between:1,12'],
+        ], [
+            'year.integer' => __('archive_dashboard.invalid_year'),
+            'year.between' => __('archive_dashboard.invalid_year'),
+            'month.integer' => __('archive_dashboard.invalid_month'),
+            'month.between' => __('archive_dashboard.invalid_month'),
+        ]);
 
-        $reportarchivedoc = ArchiveDocType::select('archivedata_id')
-            ->groupBy('archivedata_id')
-            ->get()
-            ->count();
+        $year = (int) ($filters['year'] ?? Jalalian::now()->getYear());
+        $month = isset($filters['month']) ? (int) $filters['month'] : null;
 
-
-        // Fetch counts for specific archive statuses
-        $reportarchivestatus = Archive::select('status_id', \DB::raw('COUNT(*) as count'))
-            ->whereIn('status_id', [2, 3, 4]) // Ensure to fetch relevant status IDs
-            ->groupBy('status_id')
-            ->get();
-
-        // Fetch counts for specific archive QC statuses
-        $reportarchiveqcstatus = Archive::select('qc_status_id', \DB::raw('COUNT(*) as count'))
-            ->whereIn('qc_status_id', [2, 3, 4]) // Ensure to fetch relevant status IDs
-            ->groupBy('qc_status_id')
-            ->get();
-
-        // Total counts
-        $totalArchive = $reportarchive->sum('count'); // Total count of archives
-        $totalArchivedata = $reportarchivedata->sum('count'); // Total count of archived data
-
-        // Pass data to the view
         return view('archivereport.archive_report', [
-            'reportarchive' => $reportarchive,
-            'reportarchivedata' => $reportarchivedata,
-            'reportarchivedoc' => $reportarchivedoc,
-            'totalArchivestatus' => $reportarchivestatus, // Pass the collection directly
-            'totalArchiveqcstatus' => $reportarchiveqcstatus,
-            'totalArchive' => $totalArchive,
-            'totalArchivedata' => $totalArchivedata,
+            'year' => $year,
+            'month' => $month,
+            ...$summary->forPeriod($request->user(), $year, $month),
         ]);
     }
 
-
-    public function report2(Request $request)
+    public function report2()
     {
         $university_id = auth()->user()->university_id;
 
@@ -100,24 +83,13 @@ class ArchivereportController extends Controller
             $universities = University::pluck('name', 'id');
         }
         $archiveyears = ArchiveYear::pluck('year', 'id');
-        $reportarchivedoc = ArchiveDocType::pluck('doc_type', 'id');
-
-        // Return the view with the necessary data
         return view('archivereport.archive_report2', [
-            'title' => trans('general.archive'),
-            'description' => trans('general.create_archive'),
             'universities' => $universities,
-            'faculties' => Faculty::pluck('name', 'id'),
-            'faculty' => old('faculty') != '' ? Faculty::where('id', old('faculty'))->pluck('name', 'id') : [],
-            'departments' => Department::pluck('name', 'id'),
-            'department' => old('department') != '' ? Department::where('id', old('department'))->pluck('name', 'id') : [],
-            'grades' => Grade::pluck('name', 'id'),  // Corrected grades line
+            'faculty' => old('faculty_id') ? Faculty::whereKey(old('faculty_id'))->pluck('name', 'id') : [],
+            'department' => old('department_id') ? Department::forSelection()->whereKey(old('department_id'))->pluck('text', 'departments.id') : [],
+            'grades' => Grade::pluck('name', 'id'),
             'archiveyears' => $archiveyears,
-            'reportarchivedoc' => $reportarchivedoc,
-
         ]);
-
-
     }
 
 

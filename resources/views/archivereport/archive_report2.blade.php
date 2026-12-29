@@ -1,435 +1,129 @@
 @extends('layouts.app')
-<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
-<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.3.0/css/datepicker.css" rel="stylesheet" type="text/css" />
-
 
 @section('content')
+    @php
+        $studentReport = old('report_basis') === 'student';
+        $statusChoices = __('archive_dashboard.record_statuses');
+        $reviewChoices = __('archive_dashboard.review_statuses');
+    @endphp
 
-    <div class="portlet box">
-        <div class="portlet-body">
-            <div class="col-md-12">
-                <div class="portlet">
-                    <div class="portlet-body">
-                        <!-- BEGIN FORM-->
+    <div class="archive-report-dashboard archive-report-builder" dir="rtl">
+        @include('archivereport.partials.builder-header', [
+            'heading' => __('archive_dashboard.simple_report'),
+            'description' => __('archive_dashboard.simple_report_intro'),
+            'otherReportUrl' => route('archive_report3'),
+            'otherReportIcon' => 'fa-file-text-o',
+            'otherReportLabel' => __('archive_dashboard.document_report'),
+        ])
 
-                        <div class="form-group">
-                            <label for="form-select" class="control-label">انتخاب فورم:</label>
-                            <div class="d-flex">
-                                <select id="form-select" name="form-select" onchange="showForm()" class="form-control w-auto ml-2">
-                                    <option value="">انتخاب</option>
-                                    <option value="book_form">به اساس کتاب</option>
-                                    <option value="student_form">به اساس محصل</option>
-                                    {{-- <option value="doc_form">به اساس اسناد</option> --}}
-                                </select>
-                            </div>
-                        </div>
-                        
-                      
-                        
-                        <div class="student_form" style="display: none;">
-                            <div class="form-group">
-                                <label for="form-report_type" class="control-label">نوعیت گزارش:</label>
-                                <div class="d-flex">
-                                    <select id="form-report_type" name="form-report_type" onchange="showForm1()" class="form-control w-auto ml-2">
-                                        <option value="">انتخاب</option>
-                                        <option value="1">راپور احصائیوی</option>
-                                        <option value="2">راپور باجزئیات</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
+        <form class="card archive-report-section" id="archive-simple-report" action="{{ route('reportresult') }}" method="POST" target="new">
+            @csrf
+            <input type="hidden" name="reporttype" value="{{ $studentReport ? '2' : '1' }}">
+            <input type="hidden" name="report_type" value="{{ $studentReport ? old('report_type', '1') : '1' }}">
 
-                        <div style="margin-top: 20px; padding: 20px; border: 2px solid lightgray; background-color: #f9f9f9; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                            {!! Form::open(['method' => 'post', 'route' => 'reportresult', 'class' => 'form-horizontal', 'target' => 'new']) !!}
-                        <div class="form-body" id="app">
-                                <br>
-
-                                <input type="hidden" id="reporttype" name="reporttype"/>
-                                <input type="hidden" id="report_type" name="report_type" value="1"/>
-                                <!-- Date Selection -->
-                                <div class="row">
-                                    <div class="col-md-3">
-                                        <h4>از تاریخ:</h4>
-                                        {!! Form::select('start_archive_year_id', $archiveyears, 1, ['class' => 'form-control select2', 'placeholder' => trans('general.select')]) !!}
-                                        @if ($errors->has('archive_year_id'))
-                                            <span class="help-block">
-                                               <strong>{{ $errors->first('archive_year_id') }}</strong></span>
-                                        @endif
-                                    </div>
-                                    <div class="col-md-3">
-                                        <h4>الی تاریخ:</h4>
-                                        {!! Form::select('end_archive_year_id', $archiveyears, null, ['class' => 'form-control select2', 'placeholder' => trans('general.select')]) !!}
-                                        @if ($errors->has('archive_year_id'))
-                                            <span class="help-block">
-                                               <strong>{{ $errors->first('archive_year_id') }}</strong></span>
-                                        @endif
-                                    </div>
-                                </div>
-                                <br>
-
-                                <!-- University Selection -->
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group {{ $errors->has('university_id') ? ' has-error' : '' }}">
-                                            {!! Form::label('university_id', trans('general.university'), ['class' => 'control-label col-sm-3']) !!}
-                                            <div class="col-sm-8">
-                                                {!! Form::select('university_id', $universities, null, ['class' => 'form-control select2', 'placeholder' => trans('general.select')]) !!}
-                                                @if ($errors->has('university_id'))
-                                                    <span class="help-block">
-                                                    <strong>{{ $errors->first('university_id') }}</strong></span>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div  class="student_form" style="display: none;">
-                                    <!-- Faculty Selection -->
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group {{ $errors->has('faculty_id') ? ' has-error' : '' }}">
-                                                {!! Form::label('faculty_id', trans('general.faculty'), ['class' => 'control-label col-sm-3']) !!}
-                                                <div class="col-sm-8">
-                                                    {!! Form::select('faculty_id', $faculty, null, ['class' => 'form-control select2-ajax-faculty', 'remote-url' => route('api.faculties'), 'remote-param' => '[name="university_id"]']) !!}
-                                                    @if ($errors->has('faculty_id'))
-                                                        <span class="help-block">
-                                                        <strong>{{ $errors->first('faculty_id') }}</strong></span>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Department Selection -->
-
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group {{ $errors->has('department_id') ? ' has-error' : '' }}">
-                                                {!! Form::label('department_id', trans('general.department'), ['class' => 'control-label col-sm-3']) !!}
-                                                <div class="col-sm-8">
-                                                    {!! Form::select('department_id', $department, null, [
-                                                      'class' => 'form-control select2-d-ajax',
-                                                    'data-remote-url' => route('api.departmentByFacultyArchive'),
-                                                    'data-university-id' => '[name="university_id"]',
-                                                    'data-faculty-id' => '[name="faculty_id"]',
-                                                        ]) !!}
-                                                    @if ($errors->has('department_id'))
-                                                        <span class="help-block">
-                                                        <strong>{{ $errors->first('department_id') }}</strong></span>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group {{ $errors->has('grade_id') ? ' has-error' : '' }}">
-                                                {!! Form::label('grade_id', trans('general.grade'), ['class' => 'control-label col-md-3']) !!}
-                                                <div class="col-md-8">
-                                                    {!! Form::select('grade_id', $grades, null, ['class' => 'form-control select2', 'placeholder' => trans('general.select')]) !!}
-                                                    @if ($errors->has('grade_id'))
-                                                        <span class="help-block">
-                                                    <strong>{{ $errors->first('grade_id') }}</strong></span>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                   
-
-                                </div>
-
-                                <div  id="doc_form" style="display: none;">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group {{ $errors->has('doc_type') ? ' has-error' : '' }}">
-                                                {!! Form::label('doc_type', trans('general.archive_doc_type'), ['class' => 'control-label col-md-3']) !!}
-                                                <div class="col-md-8">
-                                                    {!! Form::select('doc_type', [ '1' => 'دیپلوم','2' => 'ترانسکریپت', '3' => 'حوض جاب',], null, ['class' => 'form-control select2', 'placeholder' => trans('general.select')]) !!}
-                                                   
-                                                @if ($errors->has('doc_type'))
-                                                        <span class="help-block">
-                                                    <strong>{{ $errors->first('doc_type') }}</strong></span>
-                                                    @endif
-                                                 </div>
-                                             </div>
-                                         </div>
-                                   </div>
-                                </div>
-
-
-
-                                <!-- Book Form -->
-                                <div  id="book_form" style="display: none;">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group {{ $errors->has('status_id') ? ' has-error' : '' }}">
-                                                {!! Form::label('status_id', trans('general.status'), ['class' => 'control-label col-md-3']) !!}
-                                                <div class="col-md-8">
-                                                    {!! Form::select('status_id', ['4' => 'تکمیل', '3' => 'ناتکمیل', '2' => 'صرف نظر'], null, ['class' => 'form-control select2', 'placeholder' => trans('general.select')]) !!}
-                                                    @if ($errors->has('status_id'))
-                                                         <span class="help-block">
-                                                    <strong>{{ $errors->first('status_id') }}</strong></span>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group {{ $errors->has('qc_status_id') ? ' has-error' : '' }}">
-                                                {!! Form::label('qc_status_id', trans('general.accept_or_refuse'), ['class' => 'control-label col-md-3']) !!}
-                                                <div class="col-md-8">
-                                                    {!! Form::select('qc_status_id', ['3' => 'تایید', '4' => 'رد', '2' => 'پروسس'], null, ['class' => 'form-control select2', 'placeholder' => trans('general.select')]) !!}
-                                                    @if ($errors->has('qc_status_id'))
-                                                        <span class="help-block">
-                                                        <strong>{{ $errors->first('qc_status_id') }}</strong></span>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-
-
-
-
-                            <!-- Form Actions -->
-                            <div class="form-actions fluid">
-                                <div class="row">
-                                    <div class="col-md-offset-1 col-md-12">
-                                        <button type="submit" class="btn green">{{ trans('general.generate_report') }}</button>
-
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                            <br>
-                            {!! Form::close() !!}
-
-
-
-
+            <fieldset class="archive-report-fieldset">
+                <legend>{{ __('archive_dashboard.report_type') }}</legend>
+                <div class="archive-report-fields">
+                    <div class="archive-report-field">
+                        <label for="report_basis">{{ __('archive_dashboard.report_basis') }}</label>
+                        <select class="form-control" id="report_basis" name="report_basis">
+                            <option value="book" @selected(! $studentReport)>{{ __('archive_dashboard.by_book') }}</option>
+                            <option value="student" @selected($studentReport)>{{ __('archive_dashboard.by_student') }}</option>
+                        </select>
                     </div>
-
+                    <div class="archive-report-field" id="archive-report-format" @if (! $studentReport) hidden @endif>
+                        <label for="report_format">{{ __('archive_dashboard.report_format') }}</label>
+                        <select class="form-control" id="report_format" @disabled(! $studentReport)>
+                            <option value="1" @selected(old('report_type', '1') === '1')>{{ __('archive_dashboard.summary_format') }}</option>
+                            <option value="2" @selected(old('report_type') === '2')>{{ __('archive_dashboard.detail_format') }}</option>
+                        </select>
                     </div>
                 </div>
+            </fieldset>
+
+            <fieldset class="archive-report-fieldset">
+                <legend>{{ __('archive_dashboard.report_filters') }}</legend>
+                <div class="archive-report-fields">
+                    <x-archive-report-select name="start_archive_year_id" :label="__('archive_dashboard.start_year')" :options="$archiveyears" selected="1" />
+                    <x-archive-report-select name="end_archive_year_id" :label="__('archive_dashboard.end_year')" :options="$archiveyears" />
+                    <x-archive-report-select name="university_id" :label="__('general.university')" :options="$universities" />
+                </div>
+            </fieldset>
+
+            <fieldset class="archive-report-fieldset" id="archive-report-book-filters" @disabled($studentReport) @if ($studentReport) hidden @endif>
+                <legend>{{ __('archive_dashboard.book_status') }}</legend>
+                <div class="archive-report-fields">
+                    <x-archive-report-select name="status_id" :label="__('general.status')" :options="$statusChoices" />
+                    <x-archive-report-select name="qc_status_id" :label="__('general.accept_or_refuse')" :options="$reviewChoices" />
+                </div>
+            </fieldset>
+
+            <fieldset class="archive-report-fieldset" id="archive-report-student-filters" @disabled(! $studentReport) @if (! $studentReport) hidden @endif>
+                <legend>{{ __('archive_dashboard.student_filters') }}</legend>
+                <div class="archive-report-fields">
+                    <x-archive-report-select name="faculty_id" :label="__('general.faculty')" :options="$faculty" class="select2-ajax-faculty"
+                        :remote-url="route('api.faculties')" remote-param="#university_id" />
+                    <x-archive-report-select name="department_id" :label="__('general.department')" :options="$department" class="select2-d-ajax"
+                        :data-remote-url="route('api.departmentByFacultyArchive')" />
+                    <x-archive-report-select name="grade_id" :label="__('general.grade')" :options="$grades" />
+                </div>
+            </fieldset>
+
+            <div class="archive-report-form-actions">
+                <button class="btn btn-primary" type="submit">
+                    <i class="fa fa-download" aria-hidden="true"></i>{{ __('archive_dashboard.download_excel') }}
+                </button>
             </div>
-
-
-            <div class="row">
-                <div class="col-md-12" id="statistics_data"></div>
-            </div>
-        </div>
-
-        @php
-            // Status and QC status mappings
-            $statusMap = [
-                '4' => 'تکمیل',
-                '3' => 'ناتکمیل',
-                '2' => 'صرف نظر',
-            ];
-
-            $qcStatusMap = [
-                '3' => 'تایید',
-                '4' => 'رد',
-                '2' => 'پروسس',
-            ];
-
-              $archivedocMap = [
-                '1' => 'دیپلوم',
-                '2' => 'ترانسکریپت',
-                '3' => 'حوض جاب',
-            ];
-        @endphp
-
-
-
-
-        <div id="report-content">
-        @if(isset($results) && $results->isNotEmpty())
-            <table class="table table-bordered">
-                <thead>
-                <tr>
-                    @if (isset($results[0]->archive_year_id))
-                        <th>سال کتاب</th>
-                    @endif
-
-                    @if (isset($results[0]->university_id))
-                        <th>پوهنتون</th>
-                    @endif
-
-                    @if (isset($results[0]->faculty_id))
-                        <th>پوهنحی</th>
-                    @endif
-
-                    @if (isset($results[0]->department_id))
-                        <th>دیپارتمنت</th>
-                    @endif
-
-                    @if (isset($results[0]->grade_id) && !empty($results[0]->grade_id))
-                        <th>درجه</th> <!-- Only show the grade column if grade_id is selected -->
-                    @endif
-
-                    @if (isset($results[0]->doc_type) && !empty($results[0]->doc_type))
-                        <th>ثبت اسناد</th> <!-- Only show the document type column if doc_type is selected -->
-                    @endif
-
-                    @if (isset($results[0]->status_id))
-                        <th>وضعیت</th> <!-- Added a column header for status -->
-                    @endif
-
-                    @if (isset($results[0]->qc_status_id))
-                        <th>موافقه وعدم موافقه</th> <!-- Added a column header for QC status -->
-                    @endif
-
-                    {{-- @if ($reporttype == 2)
-                        <th>تعداد محصلین</th>
-                    @else
-                        <th>تعداد کتاب</th>
-                    @endif
-
-                    @if ($reporttype == 3)
-                        <th>تعداد اسناد</th>
-                
-                    @endif --}}
-                </tr>
-                </thead>
-                <tbody>
-                @foreach($results as $item)
-                    <tr>
-                        @if (isset($item->archive_year_id))
-                            <td>{{ $item->archive_year_id }}</td>
-                        @endif
-
-                        @if (isset($item->university_id))
-                            <td>{{ $universities[$item->university_id] ?? 'Unknown University' }}</td>
-                        @endif
-
-                        @if (isset($item->faculty_id))
-                            <td>{{ $faculties[$item->faculty_id] ?? 'Unknown Faculty' }}</td>
-                        @endif
-
-                        @if (isset($item->department_id))
-                            <td>{{ $departments[$item->department_id] ?? 'Unknown Department' }}</td>
-                        @endif
-
-                        @if (isset($item->grade_id) && !empty($item->grade_id))
-                            <td>{{ $grades[$item->grade_id] ?? 'Unknown Grade' }}</td>  <!-- Only show grade if grade_id is selected -->
-                        @endif
-
-                        @if (isset($item->doc_type) && !empty($item->doc_type))
-                            <td>{{ $archivedocMap[$item->doc_type] ?? 'Unknown Document Type' }}</td>  <!-- Only show document type if doc_type is selected -->
-                        @endif
-
-                        @if (isset($item->status_id))
-                            <td>{{ $statusMap[$item->status_id] ?? 'Unknown Status' }}</td> <!-- Display status name -->
-                        @endif
-
-                        @if (isset($item->qc_status_id))
-                            <td>{{ $qcStatusMap[$item->qc_status_id] ?? 'Unknown QC Status' }}</td> <!-- Display QC status name -->
-                        @endif
-
-                        <td>{{ $item->total_count }}</td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        @else
-            <tr>
-                <td colspan="6" class="text-center">
-                    <div class="alert alert-warning" role="alert">
-                        <strong>معلومات پیدا نشد</strong>
-                    </div>
-                </td>
-            </tr>
-            @endif
-
-
-            </tbody>
-            </table>
-        </div>
-
+        </form>
     </div>
-
-
-
-    <script>
-         function showForm1() {
-
-            // Show the selected form
-            const selectedForm = document.getElementById("form-report_type").value;
-            if (selectedForm) {
-                // Set report type based on selected form
-    
-                console.log(selectedForm);
-                const reportTypeInput = document.getElementById('report_type');
-                if (reportTypeInput) {
-                reportTypeInput.value = selectedForm; 
-                }
-    
-            }
-        }
-        
-        function showForm() {
-            // Hide all forms
-            document.getElementById("book_form").style.display = "none";
-            document.getElementsByClassName("student_form")[0].style.display = "none";
-            document.getElementsByClassName("student_form")[1].style.display = "none";
-            document.getElementById("doc_form").style.display = "none";
-    
-            // Show the selected form
-            const selectedForm = document.getElementById("form-select").value;
-            if (selectedForm) {
-                // Set report type based on selected form
-                const reportTypeInput = document.getElementById('reporttype');
-    
-                if (selectedForm === 'book_form') {
-                    reportTypeInput.value = 1;
-                    document.getElementById("book_form").style.display = "block";
-                } else if (selectedForm === 'student_form') {
-                    reportTypeInput.value = 2;
-                    
-            document.getElementsByClassName("student_form")[0].style.display = "block";
-            document.getElementsByClassName("student_form")[1].style.display = "block";
-                } else if (selectedForm === 'doc_form') {
-                    reportTypeInput.value = 3;
-                    document.getElementById("doc_form").style.display = "block";
-                }
-    
-                console.log(selectedForm);
-            }
-        }
-    </script>
-    
 @endsection
+
 @push('scripts')
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/js/bootstrap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.3.0/js/bootstrap-datepicker.js"></script>
     <script>
-        function getUniversityActivity(){
+        (() => {
+            const form = document.getElementById('archive-simple-report');
+            const basis = form.elements.report_basis;
+            const formatField = document.getElementById('archive-report-format');
+            const format = document.getElementById('report_format');
+            const bookFilters = document.getElementById('archive-report-book-filters');
+            const studentFilters = document.getElementById('archive-report-student-filters');
 
-            var archive_year_id = document.getElementById('archive_year_id').value;
-            var startdate = document.getElementById('startdate').value;
-            var enddate = document.getElementById('enddate').value;
+            function syncReportFields() {
+                const student = basis.value === 'student';
+                formatField.hidden = format.disabled = !student;
+                bookFilters.hidden = bookFilters.disabled = student;
+                studentFilters.hidden = studentFilters.disabled = !student;
+                form.elements.reporttype.value = student ? '2' : '1';
+                form.elements.report_type.value = student ? format.value : '1';
+            }
 
-            window.location.href = window.location.origin + "/activity/" + archive_year_id +'/' + startdate + '/' + enddate;
+            basis.addEventListener('change', syncReportFields);
+            format.addEventListener('change', syncReportFields);
+            syncReportFields();
 
-        }
+            $(function () {
+                const university = $('#university_id');
+                const faculty = $('#faculty_id');
+                const department = $('#department_id');
+                const searchLabel = @json(__('archive_dashboard.search_university'));
 
-        $(function () {
-            $(".datepic").datepicker({
-                autoclose: true,
-                todayHighlight: true
-            }).datepicker('update', new Date());
-        });
+                university.select2({
+                    dir: 'rtl',
+                    language: 'fa',
+                    width: '100%',
+                    placeholder: searchLabel,
+                    minimumResultsForSearch: 0,
+                    allowClear: true
+                }).on('select2:open', () => {
+                    $('.select2-container--open .select2-search__field').attr({
+                        'aria-label': searchLabel,
+                        placeholder: searchLabel
+                    });
+                });
 
+                university.on('change', () => faculty.val('').trigger('change'));
+                faculty.on('change', () => department.val('').trigger('change'));
+            });
+        })();
     </script>
-
-
-
 @endpush
-

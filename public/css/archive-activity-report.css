@@ -64,6 +64,25 @@
     font-size: 16px;
 }
 
+.archive-report .activity-report-date {
+    position: relative;
+}
+
+.archive-report .fg .activity-report-date input {
+    direction: ltr;
+    text-align: right;
+    padding-inline-start: 32px;
+}
+
+.archive-report .activity-report-date i {
+    position: absolute;
+    inset-inline-end: 10px;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    color: var(--archive-accent);
+    pointer-events: none;
+}
+
 .archive-report .filter-actions {
     display: flex;
     flex-wrap: wrap;

@@ -71,6 +71,20 @@ class Department extends Model
         return $this->belongsTo(\App\Models\DepartmentType::class,'department_type_id','id');
     }
 
+    public function scopeForSelection(Builder $query): Builder
+    {
+        return $query
+            ->leftJoin('faculties', 'faculties.id', '=', 'departments.faculty_id')
+            ->leftJoin('department_types', 'department_types.id', '=', 'departments.department_type_id')
+            ->select('departments.id')
+            ->selectRaw(<<<'SQL'
+                CONCAT_WS('', departments.name,
+                    CASE WHEN TRIM(faculties.name) <> '' THEN CONCAT(' [ پوهنځی : ', faculties.name, ']') END,
+                    CASE WHEN TRIM(department_types.name) <> '' THEN CONCAT(' (', department_types.name, ')') END
+                ) as text
+                SQL);
+    }
+
     public function students()
     {
         return $this->hasMany(\App\Models\Student::class);
