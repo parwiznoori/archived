@@ -1,0 +1,126 @@
+.book-report .book-report-fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.book-report-exports {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.book-report-exports .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-block-size: 44px;
+    padding-inline: 12px;
+    font-size: inherit;
+}
+
+.book-report :is(.book-report-period, #book-report-export-status) {
+    margin-block: 10px;
+}
+
+.book-report-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--archive-border, #dbe4ef);
+    border-radius: var(--tblr-border-radius);
+}
+
+.book-report-table-wrap:focus-visible {
+    outline: 2px solid var(--archive-accent);
+    outline-offset: 2px;
+}
+
+.book-report-table {
+    inline-size: 100%;
+    min-inline-size: 780px;
+    border-collapse: collapse;
+}
+
+.book-report-table :is(th, td) {
+    padding: 10px 12px;
+    border-block-end: 1px solid var(--archive-border, #dbe4ef);
+    text-align: center;
+    vertical-align: middle;
+}
+
+.book-report-table :is(thead, tfoot) {
+    background: var(--tblr-fill-quaternary, #f5f8fc);
+    font-weight: 700;
+}
+
+.book-report-table thead th { white-space: nowrap; }
+.book-report-table th[scope="row"] { text-align: start; }
+.book-report-table tbody tr:hover { background: var(--tblr-fill-quaternary, #f5f8fc); }
+.book-report-table tfoot td { white-space: nowrap; }
+.book-report-table .book-report-empty { padding-block: 28px; color: var(--archive-muted); }
+.book-report-letterhead, .book-report-confirmation { display: none; }
+
+.book-report-export {
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding-inline: 18px;
+}
+
+.book-report-export .book-report-letterhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    text-align: center;
+}
+
+.book-report-export .book-report-letterhead img { object-fit: contain; }
+.book-report-export .book-report-letterhead h2 { margin: 4px 0; font-size: 17px; }
+.book-report-export .book-report-confirmation { display: block; margin-block-start: 16px; }
+.book-report-export .book-report-table-wrap { overflow: visible; border: 0; }
+.book-report-export .book-report-table { min-inline-size: 0; font-size: 13px; }
+.book-report-export .book-report-table :is(th, td) { padding: 6px; border: 1px solid #818181; }
+.book-report-export .book-report-table thead th { white-space: normal; }
+.book-report-export .book-report-period { margin-block: 10px; text-align: center; }
+
+@media (max-width: 1100px) {
+    .book-report .book-report-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 540px) {
+    .book-report .book-report-fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media print {
+    body:has(.book-report) :is(.page-header, .page-footer, .page-sidebar-wrapper, .archive-skip-link),
+    .book-report .book-report-screen {
+        display: none !important;
+    }
+
+    body:has(.book-report) :is(.page-container, .page-content-wrapper .page-content) {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+    }
+
+    .book-report .book-report-results {
+        display: block;
+        padding: 0 2px;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .book-report .book-report-letterhead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        text-align: center;
+    }
+
+    .book-report .book-report-letterhead img { object-fit: contain; }
+    .book-report .book-report-confirmation { display: block; margin-block-start: 16px; }
+    .book-report .book-report-period { text-align: center; }
+    .book-report .book-report-table-wrap { overflow: visible; border: 0; }
+    .book-report .book-report-table { min-inline-size: 0; font-size: 12px; }
+    .book-report .book-report-table tr { break-inside: avoid; }
+    .book-report .book-report-table :is(th, td) { padding: 5px; border: 1px solid #818181; }
+    .book-report .book-report-table th { white-space: normal; }
+}
