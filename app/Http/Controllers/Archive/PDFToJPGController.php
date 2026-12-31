@@ -10,20 +10,21 @@ use Illuminate\Validation\ValidationException;
 use Imagick;
 use RuntimeException;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
+use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
 class PDFToJPGController
 {
-    private const SCAN_TIMEOUT = 300;
+    private const SCAN_TIMEOUT = 540;
 
     public static function convert(UploadedFile $upload, Archive $archive): array
     {
-        $directory = 'archivefiles/' . $archive->id . '-scan-' . Str::uuid();
+        $directory = 'archivefiles/'.$archive->id.'-scan-'.Str::uuid();
         $output = public_path($directory);
 
         try {
-            if (!File::makeDirectory($output, 0755, true)) {
+            if (! File::makeDirectory($output, 0755, true)) {
                 throw new RuntimeException('Unable to create the scan directory.');
             }
 
@@ -36,10 +37,10 @@ class PDFToJPGController
 
             $paths = [];
             for ($number = 1; $number <= $pageCount; $number++) {
-                if (!is_file($output . '/' . $number . '.jpg')) {
+                if (! is_file($output.'/'.$number.'.jpg')) {
                     throw new RuntimeException('A rendered scan page is missing.');
                 }
-                $paths[] = '/' . $directory . '/' . $number . '.jpg';
+                $paths[] = '/'.$directory.'/'.$number.'.jpg';
             }
 
             $archive->getConnection()->afterRollBack(fn () => File::deleteDirectory($output));
@@ -51,7 +52,7 @@ class PDFToJPGController
 
             throw ValidationException::withMessages([
                 'path' => $error instanceof ProcessTimedOutException
-                    ? __('تبدیل فایل اسکن در مهلت ۵ دقیقه تکمیل نشد.')
+                    ? __('تبدیل فایل اسکن در مهلت ۹ دقیقه تکمیل نشد.')
                     : __('تبدیل فایل اسکن ممکن نشد. فایل را بررسی کرده و دوباره بارگذاری کنید.'),
             ]);
         }
@@ -59,24 +60,8 @@ class PDFToJPGController
 
     private static function renderScan(string $input, string $output): void
     {
-        $php = PHP_BINDIR . '/php' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
-        if (PHP_OS_FAMILY === 'Windows') {
-            $php = dirname(PHP_BINARY) . '/php.exe';
-        }
-        if (!is_executable($php)) {
-            $php = (new PhpExecutableFinder())->find(false);
-        }
-        if ($php === false) {
-            throw new RuntimeException('Unable to locate PHP for PDF conversion.');
-        }
+        $command = self::pdfRenderCommand($input, $output) ?? self::imageRenderCommand($input, $output);
 
-        $command = [$php];
-        if (PHP_OS_FAMILY === 'Windows' && ($ini = php_ini_loaded_file())) {
-            array_push($command, '-c', $ini);
-        }
-        array_push($command, '-d', 'max_execution_time=0', base_path('artisan'), 'archive:render-scan', $input, $output);
-
-        // Allow the worker to time out and clean up before the web request ends.
         $previousLimit = (int) ini_get('max_execution_time');
         $requestLimit = self::SCAN_TIMEOUT + 30;
         $extendLimit = $previousLimit > 0 && $previousLimit < $requestLimit;
@@ -93,9 +78,56 @@ class PDFToJPGController
         }
     }
 
+    private static function imageRenderCommand(string $input, string $output): array
+    {
+        $php = PHP_BINDIR.'/php'.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION;
+        if (PHP_OS_FAMILY === 'Windows') {
+            $php = dirname(PHP_BINARY).'/php.exe';
+        }
+        if (! is_executable($php)) {
+            $php = (new PhpExecutableFinder)->find(false);
+        }
+        if ($php === false) {
+            throw new RuntimeException('Unable to locate PHP for PDF conversion.');
+        }
+
+        $command = [$php];
+        if (PHP_OS_FAMILY === 'Windows' && ($ini = php_ini_loaded_file())) {
+            array_push($command, '-c', $ini);
+        }
+        array_push($command, '-d', 'max_execution_time=0', base_path('artisan'), 'archive:render-scan', $input, $output);
+
+        return $command;
+    }
+
+    private static function pdfRenderCommand(string $input, string $output): ?array
+    {
+        if ((new \finfo(FILEINFO_MIME_TYPE))->file($input) !== 'application/pdf') {
+            return null;
+        }
+
+        $executable = (new ExecutableFinder)->find(PHP_OS_FAMILY === 'Windows' ? 'gswin64c' : 'gs');
+        if ($executable === null) {
+            throw new RuntimeException('Unable to locate Ghostscript for PDF conversion.');
+        }
+
+        return [
+            $executable, '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dPDFSTOPONERROR', '-sDEVICE=jpeg',
+            '-r300', '-dJPEGQ=100', '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4',
+            '-sOutputFile='.$output.'/%d.jpg', '-f', $input,
+        ];
+    }
+
     public static function renderPages(string $input, string $output): void
     {
-        $image = new Imagick();
+        $command = self::pdfRenderCommand($input, $output);
+        if ($command !== null) {
+            (new Process($command, timeout: self::SCAN_TIMEOUT))->mustRun();
+
+            return;
+        }
+
+        $image = new Imagick;
         try {
             $image->setResolution(300, 300);
             $image->readImage($input);
@@ -105,7 +137,7 @@ class PDFToJPGController
                 $page->setImageCompressionQuality(100);
                 $page->setColorspace(Imagick::COLORSPACE_RGB);
 
-                if (!$page->writeImage($output . '/' . ($index + 1) . '.jpg')) {
+                if (! $page->writeImage($output.'/'.($index + 1).'.jpg')) {
                     throw new RuntimeException('Unable to write a scan page.');
                 }
             }
