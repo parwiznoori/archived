@@ -39,6 +39,7 @@ composer.lock
 /config/*
 !/config/app.php
 !/config/backup.php
+!/config/archive_backup.php
 /storage/framework/composer-cache/
 
 # Local government archive source graph

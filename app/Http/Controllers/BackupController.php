@@ -2,50 +2,50 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Storage;
+use App\Services\ArchiveBackup;
+use Illuminate\Http\Request;
 
 class BackupController extends Controller
 {
-    public function index()
+    public function index(Request $request, ArchiveBackup $backup)
     {
-        $backups = collect(Storage::disk('local')->files($this->directory()))
-            ->map(fn (string $path) => basename($path))
-            ->filter(fn (string $file) => preg_match('/^[A-Za-z0-9_.-]+\.zip$/D', $file))
-            ->sortDesc();
+        $user = $request->user();
 
-        return view('backup.index', compact('backups'));
+        return response()->view('backup.index', [
+            'ready' => $backup->directory() !== null,
+            'state' => $backup->state(),
+            'parts' => $backup->parts(),
+            'operator' => $backup->allowed($user, 'operators'),
+            'direct' => ArchiveBackup::direct($user),
+            'approver' => $backup->allowed($user, 'approvers'),
+        ])->header('Cache-Control', 'private, no-store');
     }
 
-    public function store()
+    public function store(Request $request, ArchiveBackup $backup)
     {
-        $status = Artisan::call('backup:run', ['--disable-notifications' => true]);
-        return back()->with('message', $status === 0 ? 'نسخهٔ پشتیبان ایجاد شد.' : 'ساخت نسخهٔ پشتیبان انجام نشد.');
+        $backup->request($request->user());
+
+        return redirect()->route('laravel_backup_panel.index');
     }
 
-    public function download(string $file)
+    public function approve(Request $request, ArchiveBackup $backup, string $id)
     {
-        return Storage::disk('local')->download($this->backupPath($file), $file, [
-            'Cache-Control' => 'private, no-store',
-        ]);
+        $backup->decide($request->user(), $id, true);
+
+        return redirect()->route('laravel_backup_panel.index');
     }
 
-    public function destroy(string $file)
+    public function reject(Request $request, ArchiveBackup $backup, string $id)
     {
-        Storage::disk('local')->delete($this->backupPath($file));
-        return back()->with('message', 'نسخهٔ پشتیبان حذف شد.');
+        $backup->decide($request->user(), $id, false);
+
+        return redirect()->route('laravel_backup_panel.index');
     }
 
-    private function backupPath(string $file): string
+    public function download(Request $request, ArchiveBackup $backup, string $file)
     {
-        abort_unless(preg_match('/^[A-Za-z0-9_.-]+\.zip$/D', $file), 404);
-        $path = $this->directory() . '/' . $file;
-        abort_unless(Storage::disk('local')->exists($path), 404);
-        return $path;
-    }
-
-    private function directory(): string
-    {
-        return config('backup.backup.name', config('app.name'));
+        return response()->download($backup->download($request->user(), $file), $file, [
+            'Content-Type' => 'application/zip', 'Cache-Control' => 'private, no-store',
+        ], 'attachment')->setPrivate();
     }
 }

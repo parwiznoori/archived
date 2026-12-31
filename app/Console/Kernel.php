@@ -18,15 +18,13 @@ class Kernel extends ConsoleKernel
 
     /**
      * Define the application's command schedule.
-     *
-     * @param  \Illuminate\Console\Scheduling\Schedule  $schedule
-     * @return void
      */
     protected function schedule(Schedule $schedule)
     {
         // $schedule->command('inspire')
         //          ->hourly();
         $schedule->command('monitoring:purge')->daily();
+        $schedule->command('archive:backup-pending')->everyMinute()->runInBackground();
         $schedule->command('backup:monitor')->daily()->at('3:00');
         $schedule->command('backup:clean')->daily()->at('4:00');
         $schedule->command('backup:run')->daily()->at('1:00');
@@ -34,8 +32,6 @@ class Kernel extends ConsoleKernel
 
     /**
      * Register the commands for the application.
-     *
-     * @return void
      */
     protected function commands()
     {

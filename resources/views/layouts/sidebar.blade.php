@@ -234,6 +234,15 @@
         @endif
 
 
+        @can('viewLaravelBackupPanel')
+            <li class="nav-item {{ request()->is('backup*') ? 'active' : '' }}">
+                <a href="{{ route('laravel_backup_panel.index') }}" class="nav-link">
+                    <i class="nav-icon icon-cloud-download" aria-hidden="true"></i>
+                    <p>بکاپ آرشیف</p>
+                </a>
+            </li>
+        @endcan
+
     <!-- Users, Roles, and Permissions -->
         @if (auth()->user()->hasAnyPermission(['view-user', 'view-role']))
             <li class="nav-item start {{ $isUsersSection ? 'active' : '' }}">

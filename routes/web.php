@@ -16,7 +16,8 @@ Route::group(['middleware' => ['auth', \App\Http\Middleware\EnsureActiveAccount:
         Route::get('backup', 'BackupController@index')->name('laravel_backup_panel.index');
         Route::post('backup', 'BackupController@store')->name('archive-backup.store');
         Route::get('backup/{file}/download', 'BackupController@download')->name('archive-backup.download');
-        Route::delete('backup/{file}', 'BackupController@destroy')->name('archive-backup.destroy');
+        Route::post('backup/{id}/approve', 'BackupController@approve')->name('archive-backup.approve');
+        Route::post('backup/{id}/reject', 'BackupController@reject')->name('archive-backup.reject');
     });
 
 
