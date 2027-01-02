@@ -62,38 +62,6 @@
             @endif
         </div>
     </section>
-    @if ($parts)
-    <section class="portlet light" dir="rtl" aria-labelledby="parts-title">
-        <div class="portlet-title"><h3 id="parts-title" class="caption">بکاپ‌های قبلی · <bdi>{{ count($parts) }}</bdi> بخش · <bdi dir="ltr">{{ Illuminate\Support\Number::fileSize(array_sum(array_column($parts, 'size')), 2) }}</bdi></h3></div>
-        <div class="portlet-body">
-            <p>برای انتقال به کمپیوتر دیگر، تمام بخش‌ها را در یک پوشه نگه دارید. اگر بخش‌های قبلی را دارید، تنها بخش‌های جدید را دانلود کنید. رمز را جداگانه نگه دارید.</p>
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <thead><tr><th scope="col">نام فایل</th><th scope="col">نوع</th><th scope="col">تاریخ و ساعت</th><th scope="col">حجم</th><th scope="col">دریافت</th></tr></thead>
-                    <tbody>
-                    @forelse (array_reverse($parts, true) as $file => $part)
-                        <tr>
-                            <td><bdi dir="ltr">{{ $file }}</bdi></td>
-                            <td>{{ $file === 'archive-data-000001.zip' ? 'کامل' : 'افزایشی' }}</td>
-                            <td><bdi dir="ltr">{{ \Morilog\Jalali\Jalalian::fromDateTime(date('Y-m-d H:i:s', $part['time']))->format('Y/m/d H:i') }}</bdi></td>
-                            <td><bdi dir="ltr">{{ Illuminate\Support\Number::fileSize($part['size'], 2) }}</bdi></td>
-                            <td>
-                                @if ($operator && $mine && $status === 'complete')
-                                    <a class="btn btn-default" aria-label="دانلود {{ $file }}" href="{{ route('archive-backup.download', $file) }}">دانلود ZIP</a>
-                                @else
-                                    مخصوص درخواست‌کننده پس از تکمیل بکاپ
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5">هنوز نسخهٔ پشتیبان ساخته نشده است.</td></tr>
-                    @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </section>
-    @endif
 @endsection
 
 @push('scripts')

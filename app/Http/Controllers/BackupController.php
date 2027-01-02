@@ -14,7 +14,6 @@ class BackupController extends Controller
         return response()->view('backup.index', [
             'ready' => $backup->directory() !== null,
             'state' => $backup->state(),
-            'parts' => $backup->parts(),
             'operator' => $backup->allowed($user, 'operators'),
             'direct' => ArchiveBackup::direct($user),
             'approver' => $backup->allowed($user, 'approvers'),
