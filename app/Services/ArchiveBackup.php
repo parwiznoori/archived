@@ -6,8 +6,10 @@ use App\User;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Spatie\Backup\Tasks\Backup\DbDumperFactory;
 use Throwable;
+use ZipStream\ZipStream;
 
 class ArchiveBackup
 {
@@ -15,8 +17,7 @@ class ArchiveBackup
     {
         $path = config('archive_backup.directory');
         $directory = $path ? realpath($path) : false;
-        if (! $directory || ! is_dir($directory) || ! is_writable($directory)
-            || strlen((string) config('backup.backup.password')) < 16 || ! class_exists(\ZipArchive::class)) {
+        if (! $directory || ! is_dir($directory) || ! is_writable($directory)) {
             return null;
         }
         foreach ([base_path(), $_SERVER['DOCUMENT_ROOT'] ?? '', 'C:/xampp/htdocs'] as $root) {
@@ -70,11 +71,11 @@ class ArchiveBackup
     {
         abort_unless($this->allowed($user, 'operators'), 403);
         $this->locked(function (array $state) use ($user) {
-            abort_if(in_array($state['status'], ['pending', 'queued'], true), 409);
-            $direct = self::direct($user);
+            abort_if(in_array($state['status'], ['pending', 'approved', 'queued'], true), 409);
+            abort_if(self::direct($user), 409);
             $this->save([
                 'id' => (string) Str::uuid(), 'operator' => $user->getKey(),
-                'direct' => $direct, 'status' => $direct ? 'queued' : 'pending',
+                'direct' => false, 'status' => 'pending',
             ], $user);
         });
     }
@@ -86,9 +87,107 @@ class ArchiveBackup
             abort_unless($state['status'] === 'pending' && $state['id'] === $id, 409);
             abort_if($state['operator'] === $user->getKey(), 403);
             $state['approver'] = $user->getKey();
-            $state['status'] = $approved ? 'queued' : 'rejected';
+            $state['status'] = $approved ? 'approved' : 'rejected';
             $this->save($state, $user);
         });
+    }
+
+    protected function dumpDatabase(string $sql): void
+    {
+        $dumper = DbDumperFactory::createFromConnection('mysql');
+        if (! config('database.connections.mysql.dump.dump_binary_path') && is_file('C:/xampp/mysql/bin/mysqldump.exe')) {
+            $dumper->setDumpBinaryPath('C:/xampp/mysql/bin');
+        }
+        $dumper->useSingleTransaction()->useQuick()->setDefaultCharacterSet('utf8mb4')
+            ->includeRoutines()->addExtraOption('--events')->addExtraOption('--hex-blob')->setTimeout(86400)->dumpToFile($sql);
+    }
+
+    public function prepareDownload(User $user, ?string $id): callable
+    {
+        abort_unless($this->allowed($user, 'operators'), 403);
+
+        return $this->locked(function (array $state) use ($user, $id) {
+            if ($id === null) {
+                abort_unless(self::direct($user), 403);
+                abort_if(in_array($state['status'], ['pending', 'approved', 'queued'], true), 409);
+                $state = ['id' => (string) Str::uuid(), 'operator' => $user->getKey(), 'direct' => true];
+            } else {
+                abort_unless($state['status'] === 'approved' && $state['id'] === $id
+                    && $state['operator'] === $user->getKey(), 403);
+                $approver = User::find($state['approver']);
+                abort_unless($approver && ! $user->is($approver) && $this->allowed($approver, 'approvers'), 403);
+            }
+
+            $work = $this->directory().'/download-'.Str::uuid();
+            $state['status'] = 'running';
+            $this->save($state, $user);
+            try {
+                File::makeDirectory($work, 0700);
+                $filesystem = File::getFacadeRoot();
+                register_shutdown_function(static function () use ($filesystem, $work) {
+                    if (is_dir($work)) {
+                        $filesystem->deleteDirectory($work);
+                    }
+                });
+                $this->dumpDatabase($work.'/database.sql');
+                throw_unless(filesize($work.'/database.sql') > 0, RuntimeException::class);
+                $state['status'] = 'download-authorized';
+                $this->save($state, $user);
+
+                return function () use ($work, $state, $user): void {
+                    try {
+                        $this->streamZip($work);
+                        $this->audit($state, $user, 'stream-finished');
+                    } catch (Throwable) {
+                        // Leave the ZIP unfinished so the client can detect an incomplete backup.
+                        $this->audit($state, $user, 'stream-failed');
+                    } finally {
+                        File::deleteDirectory($work);
+                    }
+                };
+            } catch (Throwable) {
+                File::deleteDirectory($work);
+                $state['status'] = 'failed';
+                $this->save($state, $user);
+                abort(503, 'Backup unavailable');
+            }
+        });
+    }
+
+    private function streamZip(string $work): void
+    {
+        $zip = new ZipStream(sendHttpHeaders: false, flushOutput: true);
+        $root = base_path();
+        $part = 'archive-data-000001.zip';
+        $manifest = fopen($work.'/manifest.jsonl', 'xb');
+        $add = static function (string $name, string $path) use ($zip, $manifest, $part): void {
+            $hash = hash_file('sha256', $path);
+            throw_unless(is_string($hash), RuntimeException::class);
+            $zip->addFileFromPath($name, $path);
+            throw_unless(hash_file('sha256', $path) === $hash, RuntimeException::class);
+            $line = json_encode([$name, $part, $hash], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)."\n";
+            throw_unless(fwrite($manifest, $line) === strlen($line), RuntimeException::class);
+        };
+
+        try {
+            $add('database.sql', $work.'/database.sql');
+            $sources = config('archive_backup.sources');
+            sort($sources, SORT_STRING);
+            foreach ($sources as $source) {
+                if (! file_exists($root.'/'.$source)) {
+                    continue;
+                }
+                foreach (ArchiveSnapshot::files($root, $source) as $path) {
+                    $add($path, $root.'/'.$path);
+                }
+            }
+        } finally {
+            fclose($manifest);
+        }
+
+        $zip->addFileFromPath('manifest.jsonl', $work.'/manifest.jsonl');
+        $zip->addFile('BACKUP-COMPLETE.txt', "Backup complete.\n");
+        $zip->finish();
     }
 
     public function run(): void
@@ -116,14 +215,9 @@ class ArchiveBackup
                 $parts = $this->parts();
                 $number = 1;
                 foreach ($parts as $name => $part) {
-                    throw_unless($name === sprintf('archive-data-%06d.zip', $number++) && $part['size'] > 0, \RuntimeException::class);
+                    throw_unless($name === sprintf('archive-data-%06d.zip', $number++) && $part['size'] > 0, RuntimeException::class);
                 }
-                $dumper = DbDumperFactory::createFromConnection('mysql');
-                if (! config('database.connections.mysql.dump.dump_binary_path') && is_file('C:/xampp/mysql/bin/mysqldump.exe')) {
-                    $dumper->setDumpBinaryPath('C:/xampp/mysql/bin');
-                }
-                $dumper->useSingleTransaction()->useQuick()->setDefaultCharacterSet('utf8mb4')
-                    ->includeRoutines()->addExtraOption('--events')->addExtraOption('--hex-blob')->setTimeout(86400)->dumpToFile($sql);
+                $this->dumpDatabase($sql);
                 $snapshot = new ArchiveSnapshot($directory, config('backup.backup.password'));
                 $state['changed'] = $snapshot->create(base_path(), config('archive_backup.sources'), $sql, $number);
                 $state['number'] = $number;
@@ -150,14 +244,15 @@ class ArchiveBackup
         return $this->directory().'/'.$file;
     }
 
-    private function locked(callable $action): void
+    private function locked(callable $action): mixed
     {
         $directory = $this->directory();
         abort_unless($directory, 503);
         $lock = fopen($directory.'/backup.lock', 'c');
         try {
             abort_unless(flock($lock, LOCK_EX | LOCK_NB), 409);
-            $action($this->state());
+
+            return $action($this->state());
         } finally {
             fclose($lock);
         }

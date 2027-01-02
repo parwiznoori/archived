@@ -28,6 +28,17 @@ class BackupController extends Controller
         return redirect()->route('laravel_backup_panel.index');
     }
 
+    public function direct(Request $request, ArchiveBackup $backup, ?string $id = null)
+    {
+        set_time_limit(0);
+        $stream = $backup->prepareDownload($request->user(), $id);
+
+        return response()->streamDownload($stream, 'archive-data-000001.zip', [
+            'Content-Type' => 'application/zip', 'Cache-Control' => 'private, no-store',
+            'X-Accel-Buffering' => 'no',
+        ], 'attachment')->setPrivate();
+    }
+
     public function approve(Request $request, ArchiveBackup $backup, string $id)
     {
         $backup->decide($request->user(), $id, true);

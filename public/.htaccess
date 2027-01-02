@@ -5,6 +5,12 @@
 
     RewriteEngine On
 
+    # Mirror the Laravel root redirect for local browser requests.
+    RewriteCond %{REMOTE_ADDR} ^(127\.0\.0\.1|::1)$
+    RewriteCond %{HTTP_HOST} ^(localhost|127\.0\.0\.1|\[::1\])(:80)?$ [NC]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^$ /login [R=302,L,QSD]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

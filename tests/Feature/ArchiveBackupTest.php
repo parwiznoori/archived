@@ -77,30 +77,53 @@ class ArchiveBackupTest extends TestCase
         $this->post("/backup/$id/approve")->assertForbidden();
         $this->get('/backup/archive-data-000001.zip/download')->assertForbidden();
         $this->actingAs($this->account(12))->post("/backup/$id/approve")->assertRedirect('/backup');
-        $this->assertSame('queued', $backup->state()['status']);
+        $this->assertSame('approved', $backup->state()['status']);
+        $backup->run();
+        $this->post("/backup/direct/$id")->assertForbidden();
+        $this->actingAs($this->account(11))->post('/backup/direct')->assertForbidden();
+        $this->actingAs($this->account(12));
         $this->post("/backup/$id/approve")->assertStatus(409);
         $this->get('/backup/archive-data-000001.zip/download')->assertForbidden();
     }
 
-    public function test_global_administrators_queue_directly_without_an_operator_list_entry(): void
+    public function test_direct_download_is_unencrypted_and_leaves_no_server_copy(): void
     {
+        config(['archive_backup.sources' => [], 'backup.backup.password' => null]);
+        $this->app->instance(ArchiveBackup::class, new class extends ArchiveBackup
+        {
+            protected function dumpDatabase(string $sql): void
+            {
+                File::put($sql, 'SELECT 1;');
+            }
+        });
+        $this->post('/backup/direct')->assertRedirect('/login');
         foreach (['system-developer', 'super-admin'] as $role) {
-            $this->actingAs($this->account(91, true, $role))->post('/backup')->assertForbidden();
-            $this->actingAs($this->account(92, false, $role))->post('/backup')->assertRedirect('/backup');
-            $state = app(ArchiveBackup::class)->state();
-            $this->assertSame('queued', $state['status']);
-            $this->assertTrue($state['direct']);
-            $this->assertArrayNotHasKey('approver', $state);
-            File::delete($this->directory.'/data-request.json');
+            $this->actingAs($this->account(91, true, $role))->post('/backup/direct')->assertForbidden();
+            $response = $this->actingAs($this->account(92, false, $role))->post('/backup/direct');
+            $response->assertOk()->assertDownload('archive-data-000001.zip');
+            $contents = $response->streamedContent();
+            $path = $this->directory.'/archive-data-000001.zip';
+            File::put($path, $contents);
+            $zip = new \ZipArchive;
+            $this->assertTrue($zip->open($path));
+            $this->assertSame('SELECT 1;', $zip->getFromName('database.sql'));
+            $this->assertSame("Backup complete.\n", $zip->getFromIndex($zip->numFiles - 1));
+            $this->assertSame('BACKUP-COMPLETE.txt', $zip->getNameIndex($zip->numFiles - 1));
+            $zip->close();
+            $target = $this->directory.'/restored';
+            (new ArchiveSnapshot($this->directory, null))->restore(1, $target);
+            $this->assertSame('SELECT 1;', File::get($target.'/database.sql'));
+            File::deleteDirectory($target);
+            File::delete($path);
+            $this->assertSame([], File::directories($this->directory));
+            $this->assertSame([], app(ArchiveBackup::class)->parts());
         }
     }
 
     public function test_only_requester_can_download_the_completed_zip(): void
     {
-        $this->actingAs($this->account(92, false, 'super-admin'))->post('/backup')->assertRedirect('/backup');
-        $backup = app(ArchiveBackup::class);
-        $state = $backup->state();
-        $state['status'] = 'complete';
+        $this->actingAs($this->account(92, false, 'super-admin'));
+        $state = ['id' => 'fixture', 'operator' => 92, 'direct' => true, 'status' => 'complete'];
         $state['number'] = 1;
         $root = $this->directory;
         File::put($root.'/dump.sql', 'SELECT 1;');

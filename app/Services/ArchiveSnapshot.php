@@ -8,25 +8,25 @@ use ZipArchive;
 
 class ArchiveSnapshot
 {
-    public function __construct(private string $directory, private string $password)
+    public function __construct(private string $directory, private ?string $password)
     {
-        if (strlen($password) < 16 || ! ZipArchive::isEncryptionMethodSupported(ZipArchive::EM_AES_256)) {
+        if ($password !== null && (strlen($password) < 16 || ! ZipArchive::isEncryptionMethodSupported(ZipArchive::EM_AES_256))) {
             throw new RuntimeException('Encryption unavailable');
         }
     }
 
     public function create(string $root, array $sources, string $sql, int $number): int
     {
-        $this->check($number > 0 && $number <= 999999);
+        self::check($this->password !== null && $number > 0 && $number <= 999999);
         $part = sprintf('archive-data-%06d.zip', $number);
         $temporary = $this->directory.'/'.bin2hex(random_bytes(12));
         $manifest = fopen($temporary, 'xb');
         $zip = new ZipArchive;
         $count = 0;
         try {
-            $this->check($zip->open($temporary.'.zip', ZipArchive::CREATE | ZipArchive::EXCL) === true);
+            self::check($zip->open($temporary.'.zip', ZipArchive::CREATE | ZipArchive::EXCL) === true);
             $previous = $this->records($number - 1);
-            $this->check(filesize($sql) > 0);
+            self::check(filesize($sql) > 0);
             $this->add($zip, $sql, 'database.sql');
             $this->write($manifest, ['database.sql', $part, hash_file('sha256', $sql)]);
             if ($previous->valid()) {
@@ -37,12 +37,12 @@ class ArchiveSnapshot
                 if (! file_exists($root.'/'.$source)) {
                     continue;
                 }
-                foreach ($this->files($root, $source) as $path) {
+                foreach (self::files($root, $source) as $path) {
                     while ($previous->valid() && strcmp($previous->current()[0], $path) < 0) {
                         $previous->next();
                     }
                     $hash = hash_file('sha256', $root.'/'.$path);
-                    $this->check(is_string($hash));
+                    self::check(is_string($hash));
                     $old = $previous->current();
                     if ($old && $old[0] === $path && $old[2] === $hash) {
                         $this->write($manifest, $old);
@@ -56,9 +56,9 @@ class ArchiveSnapshot
             while ($previous->valid()) {
                 $previous->next();
             }
-            $this->check(fclose($manifest));
+            self::check(fclose($manifest));
             $this->add($zip, $temporary, 'manifest.jsonl');
-            $this->check($zip->close());
+            self::check($zip->close());
             $zip = $this->open($temporary.'.zip');
             foreach ($this->read($zip) as [$path, $origin, $hash]) {
                 if ($origin === $part) {
@@ -66,7 +66,7 @@ class ArchiveSnapshot
                 }
             }
             $zip->close();
-            $this->check(! file_exists($this->directory.'/'.$part) && rename($temporary.'.zip', $this->directory.'/'.$part));
+            self::check(! file_exists($this->directory.'/'.$part) && rename($temporary.'.zip', $this->directory.'/'.$part));
 
             return $count;
         } finally {
@@ -84,14 +84,16 @@ class ArchiveSnapshot
 
     public function restore(int $number, string $target): void
     {
-        $this->check($number > 0 && ! file_exists($target) && mkdir($target, 0700));
+        self::check($this->password !== null || $number === 1);
+        self::check($number > 0 && ! file_exists($target) && mkdir($target, 0700));
         $archives = [];
         foreach ($this->records($number) as [$path, $origin, $hash]) {
-            $this->check(! preg_match('~(^/|[:\\\\\x00]|(?:^|/)\.{1,2}(?:/|$))~', $path));
-            $this->check((bool) preg_match('/^archive-data-[0-9]{6}\.zip$/D', $origin));
+            self::check(! preg_match('~(^/|[:\\\\\x00]|(?:^|/)\.{1,2}(?:/|$))~', $path));
+            self::check((bool) preg_match('/^archive-data-[0-9]{6}\.zip$/D', $origin));
+            self::check($this->password !== null || $origin === 'archive-data-000001.zip');
             $file = $target.'/'.$path;
             if (! is_dir(dirname($file))) {
-                $this->check(mkdir(dirname($file), 0700, true));
+                self::check(mkdir(dirname($file), 0700, true));
             }
             if (count($archives) >= 12 && ! isset($archives[$origin])) {
                 array_shift($archives)->close();
@@ -101,11 +103,11 @@ class ArchiveSnapshot
         }
     }
 
-    private function files(string $root, string $path): Generator
+    public static function files(string $root, string $path): Generator
     {
         $file = $root.'/'.$path;
         if (is_link($file)) {
-            $this->check($path === 'public/storage' && realpath($file) === realpath($root.'/storage/app/public'));
+            self::check($path === 'public/storage' && realpath($file) === realpath($root.'/storage/app/public'));
 
             return;
         }
@@ -120,17 +122,17 @@ class ArchiveSnapshot
             }
             sort($entries, SORT_STRING);
             foreach ($entries as $entry) {
-                yield from $this->files($root, $path.'/'.rtrim($entry, '/'));
+                yield from self::files($root, $path.'/'.rtrim($entry, '/'));
             }
         } else {
-            $this->check(is_file($file) && str_starts_with(str_replace('\\', '/', realpath($file)), str_replace('\\', '/', realpath($root)).'/'));
+            self::check(is_file($file) && str_starts_with(str_replace('\\', '/', realpath($file)), str_replace('\\', '/', realpath($root)).'/'));
             yield $path;
         }
     }
 
     private function add(ZipArchive $zip, string $file, string $path): void
     {
-        $this->check($zip->addFile($file, $path)
+        self::check($zip->addFile($file, $path)
             && $zip->setCompressionName($path, ZipArchive::CM_DEFLATE, 6)
             && $zip->setEncryptionName($path, ZipArchive::EM_AES_256, $this->password));
     }
@@ -138,7 +140,13 @@ class ArchiveSnapshot
     private function open(string $file): ZipArchive
     {
         $zip = new ZipArchive;
-        $this->check(! is_link($file) && $zip->open($file, ZipArchive::RDONLY) === true && $zip->setPassword($this->password));
+        self::check(! is_link($file) && $zip->open($file, ZipArchive::RDONLY) === true);
+        if ($this->password === null) {
+            self::check($zip->getFromIndex($zip->numFiles - 1) === "Backup complete.\n"
+                && $zip->getNameIndex($zip->numFiles - 1) === 'BACKUP-COMPLETE.txt');
+        } else {
+            self::check($zip->setPassword($this->password));
+        }
 
         return $zip;
     }
@@ -153,49 +161,49 @@ class ArchiveSnapshot
     private function read(ZipArchive $zip): Generator
     {
         $stream = $zip->getStream('manifest.jsonl');
-        $this->check(is_resource($stream));
+        self::check(is_resource($stream));
         $size = 0;
         while (($line = fgets($stream)) !== false) {
             $record = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
-            $this->check($size > 0 || $record[0] === 'database.sql');
+            self::check($size > 0 || $record[0] === 'database.sql');
             $size += strlen($line);
             yield $record;
         }
-        $this->check($size > 0 && $size === $zip->statName('manifest.jsonl')['size']);
+        self::check($size > 0 && $size === $zip->statName('manifest.jsonl')['size']);
         fclose($stream);
     }
 
     private function write($stream, array $record): void
     {
         $line = json_encode($record, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)."\n";
-        $this->check(fwrite($stream, $line) === strlen($line));
+        self::check(fwrite($stream, $line) === strlen($line));
     }
 
     private function copyVerified(ZipArchive $zip, string $path, string $expected, ?string $file = null): void
     {
         $input = $zip->getStream($path);
-        $this->check(is_resource($input));
+        self::check(is_resource($input));
         $hash = hash_init('sha256');
         $output = $file === null ? null : fopen($file, 'xb');
         try {
             while (! feof($input)) {
                 $chunk = fread($input, 1048576);
-                $this->check($chunk !== false && ($chunk !== '' || feof($input)));
+                self::check($chunk !== false && ($chunk !== '' || feof($input)));
                 hash_update($hash, $chunk);
                 if ($file !== null) {
-                    $this->check(fwrite($output, $chunk) === strlen($chunk));
+                    self::check(fwrite($output, $chunk) === strlen($chunk));
                 }
             }
-            $this->check(hash_equals($expected, hash_final($hash)));
+            self::check(hash_equals($expected, hash_final($hash)));
         } finally {
             fclose($input);
             if (is_resource($output)) {
-                $this->check(fclose($output));
+                self::check(fclose($output));
             }
         }
     }
 
-    private function check(bool $success): void
+    private static function check(bool $success): void
     {
         if (! $success) {
             throw new RuntimeException('Archive integrity or filesystem check failed');

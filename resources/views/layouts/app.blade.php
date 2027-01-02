@@ -24,7 +24,7 @@
 
     <link href="{{ asset('css/archive-column-filters.css') }}" rel="stylesheet">
     <link href="{{ asset('css/vendor/tabler-1.8.6.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/archive-workspace.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/archive-workspace.css') }}?v={{ filemtime(public_path('css/archive-workspace.css')) }}" rel="stylesheet">
     @stack('styles')
     <style>
         .ltr {

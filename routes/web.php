@@ -15,6 +15,7 @@ Route::group(['middleware' => ['auth', \App\Http\Middleware\EnsureActiveAccount:
     Route::middleware('can:viewLaravelBackupPanel')->group(function () {
         Route::get('backup', 'BackupController@index')->name('laravel_backup_panel.index');
         Route::post('backup', 'BackupController@store')->name('archive-backup.store');
+        Route::post('backup/direct/{id?}', 'BackupController@direct')->name('archive-backup.direct');
         Route::get('backup/{file}/download', 'BackupController@download')->name('archive-backup.download');
         Route::post('backup/{id}/approve', 'BackupController@approve')->name('archive-backup.approve');
         Route::post('backup/{id}/reject', 'BackupController@reject')->name('archive-backup.reject');
